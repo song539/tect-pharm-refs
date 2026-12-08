@@ -347,7 +347,6 @@ function renderContent(){
     h+=l.length?'<div class="grid">'+l.slice(0,c.limit).map(function(p){return card(p)}).join('')+'</div>'+(l.length>c.limit?'<button class="more-btn" onclick="S.c.limit+=60;renderContent()">더 보기</button>':''):'<div class="empty">조건에 맞는 영상이 없어요</div>';
   } else {
     var unl=all.filter(function(p){return !p[P.fmt]}).length;
-    h+='<div class="jump">'+FORMATS.map(function(fm,i){var n=all.filter(function(p){return p[P.fmt]===fm[0]}).length;return '<a onclick="jumpTo(\'fmt-'+i+'\')">'+fm[0]+' <span>'+n+'</span></a>'}).join('')+'</div>';
     FORMATS.forEach(function(fm,i){
       var l=cSort(all.filter(function(p){return p[P.fmt]===fm[0]}));
       h+='<div class="fmtHead" id="fmt-'+i+'"><b onclick="S.c.fmt=\''+fm[0]+'\';S.c.limit=60;renderContent()">'+fm[0]+'</b><span class="i" onclick="this.parentNode.nextSibling.classList.toggle(\'on\')">i</span><span class="d">'+fm[1]+' · '+l.length+'편</span></div><div class="more">'+fm[2]+'</div>';
