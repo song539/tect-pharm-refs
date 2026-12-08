@@ -316,8 +316,10 @@ function cFiltered(ignoreFmt){var c=S.c;return D.posts.filter(function(p){return
 function cCount(key,val){var c=Object.assign({},S.c);c[key]=val;var n=0;for(var i=0;i<D.posts.length;i++){if(cMatch(D.posts[i],c,false))n++}return n}
 function chipRow(label,key,opts,withCount,numeric){
   var cur=S.c[key];
+  var hasAll=opts.some(function(o){return (Array.isArray(o)?o[0]:o)===''});
   return '<div class="frow"><div class="flab">'+label+'</div><div class="fchips">'+opts.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;var on=String(cur)===String(v);var n=withCount?cCount(key,v):null;
-    return '<button class="fchip'+(on?' on':'')+(n===0&&!on?' zero':'')+'" onclick="S.c.'+key+'='+(numeric?v:'\''+String(v).replace(/'/g,"\\'")+'\'')+';S.c.limit=60;renderContent()">'+esc(l)+(n!=null?' <span>'+n+'</span>':'')+'</button>'}).join('')+'</div></div>'}
+    var tv=(on&&hasAll&&v!=='')?'':v;
+    return '<button class="fchip'+(on?' on':'')+(n===0&&!on?' zero':'')+'" onclick="S.c.'+key+'='+(numeric?tv:'\''+String(tv).replace(/'/g,"\\'")+'\'')+';S.c.limit=60;renderContent()">'+esc(l)+(n!=null?' <span>'+n+'</span>':'')+'</button>'}).join('')+'</div></div>'}
 function cSort(l){var s=S.c.sort;if(s==='date')return l.sort(function(a,b){return b[P.date].localeCompare(a[P.date])||b[P.views]-a[P.views]});if(s==='views')return l.sort(function(a,b){return b[P.views]-a[P.views]});if(s==='mult')return l.sort(function(a,b){return ((b[P.mult]||0)-(a[P.mult]||0))||b[P.views]-a[P.views]});return l.sort(function(a,b){return ((TIER_RANK[b[P.tier]]||0)-(TIER_RANK[a[P.tier]]||0))||b[P.views]-a[P.views]})}
 function sel(id,opts,val,on){return '<select id="'+id+'" onchange="'+on+'">'+opts.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(val)===String(v)?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'}
 function jumpTo(id){var el=document.getElementById(id);if(!el)return;var off=document.querySelector('header').offsetHeight+(document.querySelector('.jump')?document.querySelector('.jump').offsetHeight:0)+12;window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-off,behavior:'smooth'})}
@@ -329,6 +331,7 @@ function renderContent(){
    chipRow('터짐 단계','tier',[['','전체'],['any','반응 좋음 이상'],['hit','터짐 이상'],['바이럴','바이럴만']],true)+
    chipRow('플랫폼','plat',[['','전체'],['tiktok','틱톡'],['instagram','인스타']],true)+
    chipRow('누가','who',[['','전체']].concat(WHO),true)+
+   chipRow('콘텐츠 타입','fmt',[['','전체']].concat(FORMATS.map(function(x){return [x[0],x[0]]})),true)+
    chipRow('대주제','topic',[['','전체']].concat(TOPICS),true)+
    chipRow('광고','ad',[['','전체'],['noad','유료 광고 빼기'],['noall','광고·샵 모두 빼기'],['only','유료 광고만'],['shop','틱톡샵 제휴만']],true)+
    chipRow('정렬','sort',[['hit','터진 순'],['views','조회수순'],['mult','평소 대비 배수순'],['date','최신순']],false)+
