@@ -38,7 +38,7 @@ h2 small{font-size:13px;font-weight:400;color:var(--mut)}
 .pb{padding:10px 12px 12px;font-size:13px;line-height:1.5}
 .pb .v{font-weight:700;font-size:15px}
 .pb .m{color:var(--mut);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pb .f{margin-top:6px;font-size:12px;color:#3E1217;display:flex;gap:6px;align-items:baseline;white-space:nowrap}.pb .f .ft{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.pb .f .fd{flex-shrink:0;color:var(--mut)}
+.pb .f{margin-top:6px;font-size:12px;color:#3E1217;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pb .mh{display:flex;gap:4px}.pb .mh .mt{min-width:0;overflow:hidden;text-overflow:ellipsis}.pb .mh .md{flex-shrink:0}
 .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:20px;margin-top:44px}
 @media(max-width:960px){.panels{grid-template-columns:1fr}}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
@@ -225,7 +225,7 @@ function card(p, small){
   var pl='<span class="pl">'+(p[P.plat]==='tiktok'?'TT':'IG')+(p[P.alt]?'+'+(p[P.alt][0]==='tiktok'?'TT':'IG'):'')+'</span>';
   var bk=p[P.plat]+'|'+p[P.id];
   var body = small ? '<div class="pb"><span class="v">'+fmtN(p[P.views])+'</span> · '+sd(p[P.date])+'</div>'
-    : '<div class="pb"><div><span class="v">'+fmtN(p[P.views])+'</span>'+(p[P.mult]?' <span class="m" style="display:inline" title="이 계정의 평소 조회수(최근 90일 중앙값) 대비 몇 배인지">· 평소의 '+p[P.mult]+'배</span>':'')+'</div><div class="m">@'+esc(p[P.h])+'</div>'+'<div class="f"><span class="ft"'+(p[P.fmt]?'':' style="color:var(--mut)"')+'>'+(p[P.fmt]?esc(p[P.fmt])+(p[P.sub]&&!/추정|썸네일/.test(p[P.sub])?' · '+esc(p[P.sub]):''):'형식 미분류')+'</span><span class="fd">'+sd(p[P.date])+'</span></div>'+'<button class="bkb'+(inBasket(bk)?' on':'')+'" data-bk="'+bk+'" onclick="toggleBasket(\''+bk+'\',event)">'+(inBasket(bk)?'✓ 담김':'＋ 담기')+'</button></div>';
+    : '<div class="pb"><div><span class="v">'+fmtN(p[P.views])+'</span>'+(p[P.mult]?' <span class="m" style="display:inline" title="이 계정의 평소 조회수(최근 90일 중앙값) 대비 몇 배인지">· 평소의 '+p[P.mult]+'배</span>':'')+'</div><div class="m mh"><span class="mt">@'+esc(p[P.h])+'</span><span class="md">· '+sd(p[P.date])+'</span></div>'+(p[P.fmt]?'<div class="f">'+esc(p[P.fmt])+(p[P.sub]&&!/추정|썸네일/.test(p[P.sub])?' · '+esc(p[P.sub]):'')+'</div>':'<div class="f" style="color:var(--mut)">형식 미분류</div>')+'<button class="bkb'+(inBasket(bk)?' on':'')+'" data-bk="'+bk+'" onclick="toggleBasket(\''+bk+'\',event)">'+(inBasket(bk)?'✓ 담김':'＋ 담기')+'</button></div>';
   return '<div class="pc" onclick="openPost(\''+p[P.plat]+'\',\''+esc(p[P.id])+'\')"><div class="th" style="background-image:url(\''+thumb(p[P.thumb])+'\')">'+bd+ad+pl+'</div>'+body+'</div>';
 }
 function load(){
