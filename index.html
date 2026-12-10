@@ -386,8 +386,8 @@ function renderInsight(){
   var h='<div class="intro"><b>기획할 때 던지는 질문 다섯 개에 숫자로 답해요.</b><div class="intro-how"><span>최근 30일 영상 '+ps.length+'편 기준 (K약사 '+nK+'편, 영어권 약사·피부과 의사 '+(ps.length-nK)+'편) · K뷰티 트렌드 참고·기획 레퍼런스 계정은 빼고 셌어요</span><span>"반응 좋은 비율" = 그 계정 평소 조회수보다 2배 넘게 나온 영상(반응 좋음·터짐·바이럴)의 비율이에요</span></div></div>';
   // 1
   var ts=topicStats(ps);
-  var opp=ts.filter(function(o){return o.sh<0.25&&o.K>=10&&o.kr>=o.er&&o.Eg>=10}).sort(function(a,b){return b.Eg-a.Eg});
-  var gap=ts.filter(function(o){return o.sh<0.25&&o.Eg>=10&&opp.indexOf(o)<0}).sort(function(a,b){return b.Eg-a.Eg});
+  var opp=ts.filter(function(o){return o.sh<0.25&&o.K>=10&&o.kr>=o.er&&o.Eg>=10}).sort(function(a,b){return b.kr-a.kr});
+  var gap=ts.filter(function(o){return o.sh<0.25&&o.Eg>=10&&opp.indexOf(o)<0}).sort(function(a,b){return b.er-a.er});
   var str=ts.filter(function(o){return o.sh>=0.25&&o.K>=30&&o.kr>=o.er}).sort(function(a,b){return b.Kg-a.Kg});
   h+='<h2>1. 뭘 찍을까 <small>대주제별 · 반응 좋은 비율과 편수 · 줄을 누르면 그 주제 영상으로 가요</small></h2>'+insNote('topic');
   h+='<div class="igrp"><h3>넓혀 볼 주제 <small>K약사가 적게 올리지만, 올리면 영어권보다 반응이 좋아요</small></h3>'+topicRows(opp)+'<div class="ins-sub">K약사 예시</div>'+exRow(topicEx(ps,opp,'K'))+'</div>';
