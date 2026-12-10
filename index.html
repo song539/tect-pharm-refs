@@ -168,6 +168,15 @@ h2 small{font-size:13px;font-weight:400;color:var(--mut)}
 .ins-n{display:inline-block;font-size:11px;font-weight:700;color:#1F5F86;background:#E2F1FA;border-radius:5px;padding:1px 8px;margin-bottom:6px}
 .ins-sub{font-size:12px;color:var(--mut);margin:10px 0 0}
 .ins-item .hscroll{margin-left:0}
+.ins-item .ins-n{margin-right:6px}
+details summary{cursor:pointer;font-size:12.5px;color:var(--acc);font-weight:600;margin-top:8px;list-style:none}details summary::-webkit-details-marker{display:none}details summary:after{content:' ▾'}details[open] summary:after{content:' ▴'}
+.ins-c{background:#FBF6EE;border:1px solid #EADBC4;border-radius:10px;padding:12px 16px;margin-top:10px;font-size:14px;line-height:1.65}.ins-c b{display:inline-block;font-size:11px;background:#3E1217;color:#fff;border-radius:5px;padding:1px 7px;margin-right:8px;vertical-align:1px}.ins-c small{display:block;font-size:11.5px;color:var(--mut);margin-top:4px}
+.igrp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:14px}.igrp h3{font-size:15px;margin:0 0 8px}.igrp h3 small{font-size:12px;font-weight:400;color:var(--mut);margin-left:6px}
+.irow{display:grid;grid-template-columns:170px minmax(220px,max-content) 1fr;gap:4px 14px;align-items:baseline;padding:8px 4px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}.irow:hover{background:#FAF7F3}.irow.s{cursor:default}.irow.s:hover{background:none}.irow i{font-style:normal;color:var(--mut);font-size:11.5px;margin-left:3px}.irow span{color:#3a3536}
+.frow2{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.fl2{display:flex;align-items:center;gap:8px;line-height:1.7}.fl2 i{font-style:normal;color:var(--mut);font-size:11.5px}
+.fbar{display:inline-block;width:140px;height:8px;background:#F1ECE6;border-radius:4px;overflow:hidden;flex-shrink:0}.fbar i{display:block;height:100%;border-radius:4px}.fbar i.e{background:#9DB8C9}.fbar i.k{background:#3E1217}
+.hk{border-top:1px solid var(--line);padding:10px 0}.hk-t{display:flex;align-items:center;gap:8px}.hk-t .ins-n{margin:0}.hk .ins-t{margin-top:4px}
+@media(max-width:700px){.irow{grid-template-columns:1fr}.frow2{grid-template-columns:1fr;gap:2px}.fbar{width:90px}}
 .grow-head{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-size:15px}
 .grow-head .up{color:#1F5F86;font-size:17px}
 </style>
@@ -175,7 +184,7 @@ h2 small{font-size:13px;font-weight:400;color:var(--mut)}
 <body>
 <header><div class="top">
   <div class="brand"><span class="bt">약사 글로벌 레퍼런스<small id="upd">불러오는 중…</small></span></div>
-  <nav id="nav"><a data-v="home" class="on">홈</a><a data-v="content">콘텐츠</a><a data-v="accounts">계정</a></nav>
+  <nav id="nav"><a data-v="home" class="on">홈</a><a data-v="insight">인사이트</a><a data-v="content">콘텐츠</a><a data-v="accounts">계정</a></nav>
   <button class="guideBtn" id="bkBtn" onclick="openBasket()">담은 레퍼런스 0</button>
   <button class="guideBtn" style="margin-left:0" onclick="openGuide()">분류 기준 보기</button>
 </div></header>
@@ -262,7 +271,7 @@ window.addEventListener('resize',setHH);
 function route(){setHH();clearTimeout(window._qt);
   var v=(location.hash||'#home').slice(1).split('/')[0]||'home';
   S.view=v; document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.dataset.v===v)});
-  if(!D)return; if(v==='content')renderContent(); else if(v==='accounts')renderAccounts(); else renderHome();
+  if(!D)return; if(v==='content')renderContent(); else if(v==='accounts')renderAccounts(); else if(v==='insight')renderInsight(); else renderHome();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('#nav a').forEach(function(a){a.onclick=function(){location.hash=a.dataset.v}});
@@ -277,21 +286,18 @@ function renderHome(){
   var kr=recent.filter(function(p){var a=acc(p);return a&&a.who==='K약사'}), rest=recent.filter(function(p){var a=acc(p);return !(a&&a.who==='K약사')});
   var row=function(l,empty){return l.length?'<div class="hscroll"><div class="row1">'+l.map(function(p){return card(p)}).join('')+'</div></div>':'<div class="empty">'+empty+'</div>'};
   var starL=D.posts.filter(function(p){var a=acc(p);return a&&a.st&&(p[P.ts]?(Date.now()-p[P.ts])<S.home.sw*864e5:age(p[P.date])<S.home.sw)&&!p[P.pin]}).sort(function(a,b){return b[P.views]-a[P.views]});
-  var intro='<div class="intro"><b>영어권 약사·피부과 의사와 영어로 올리는 한국 약사(K약사)의 숏폼 중 반응이 좋은 영상을 매일 모아 둔 곳이에요.</b><div class="steps"><span><i>1</i>아래 \'최근 터진 영상의 공통점\'에서 요즘 무엇이 먹히는지 봐요</span><span><i>2</i>콘텐츠 탭에서 찍고 싶은 주제(예: 레티놀)를 검색해 비슷한 영상을 골라요</span><span><i>3</i>＋ 담기로 모아 \'담은 레퍼런스\'에서 기획안 형식으로 복사해요</span></div><div class="intro-how"><span>카드의 <span class="bd v" style="position:static">바이럴</span> <span class="bd h" style="position:static">터짐</span> <span class="bd g" style="position:static">반응 좋음</span>은 그 계정 평소 조회수와 비교한 단계예요. 숫자나 배지를 누르면(PC는 마우스를 올리면) 설명이 나와요</span><span>용어와 분류 기준은 오른쪽 위 \'분류 기준 보기\'에 있어요</span></div></div>';
+  var intro='<div class="intro"><b>영어권 약사·피부과 의사와 영어로 올리는 한국 약사(K약사)의 숏폼 중 반응이 좋은 영상을 매일 모아 둔 곳이에요.</b><div class="steps"><span><i>1</i>홈에서 요즘 무엇이 터지는지 봐요</span><span><i>2</i>인사이트 탭에서 우리가 찍을 주제·형식을 정해요</span><span><i>3</i>콘텐츠 탭에서 검색해 비슷한 영상을 ＋ 담기로 모아요</span></div><div class="intro-how"><span>카드의 <span class="bd v" style="position:static">바이럴</span> <span class="bd h" style="position:static">터짐</span> <span class="bd g" style="position:static">반응 좋음</span>은 그 계정 평소 조회수와 비교한 단계예요. 숫자나 배지를 누르면(PC는 마우스를 올리면) 설명이 나와요</span><span>용어와 분류 기준은 오른쪽 위 \'분류 기준 보기\'에 있어요</span></div></div>';
   var krBest=D.posts.filter(function(p){var a=acc(p);return a&&a.who==='K약사'&&!p[P.pin]&&a.f>=1000}).sort(function(a,b){return b[P.views]-a[P.views]}).slice(0,24);
-  var h=intro+insightSection();
+  var h=intro+homeSummary();
+  h+='<h2>최근 5일 터진 콘텐츠 · 한국 약사 <small>최신순 · '+kr.length+'편 · 바이럴 / 터짐 / 반응 좋음</small></h2><p class="sub">한국에 사는 약사가 영어로 올린 영상이에요. 가로로 넘겨 보세요.</p>'+row(kr,'최근 5일 안에 터진 한국 약사 영상이 없어요');
+  h+='<h2>최근 5일 터진 콘텐츠 · 그 외 <small>최신순 · '+rest.length+'편 · 미국 약사·피부과 의사 등</small></h2>'+row(rest,'최근 5일 안에 터진 영상이 없어요');
   h+='<h2>K약사 30일 베스트 <small>한국에 사는 약사가 영어로 올린 영상 · 조회수순 상위 '+krBest.length+'편</small></h2>'+row(krBest,'아직 없어요');
   h+='<h2>★ 주력 계정 최근 업로드 '+tog('sw',[1,3])+' <small>우리 팀이 골라 둔 참고 계정 · 조회수순 · '+starL.length+'편 · 터진 것만이 아니라 전부</small></h2>';
   h+=starL.length?'<div class="hscroll"><div class="row1">'+starL.map(function(p){return card(p)}).join('')+'</div></div>':'<div class="empty">주력 계정이 최근 '+S.home.sw+'일 안에 올린 영상이 없어요.</div>';
-  h+='<h2>최근 5일 터진 콘텐츠 · 한국 약사 <small>최신순 · '+kr.length+'편 · 바이럴 / 터짐 / 반응 좋음</small></h2><p class="sub">한국에 사는 약사가 영어로 올린 영상이에요. 가로로 넘겨 보세요.</p>'+row(kr,'최근 5일 안에 터진 한국 약사 영상이 없어요');
-  h+='<h2>최근 5일 터진 콘텐츠 · 그 외 <small>최신순 · '+rest.length+'편 · 미국 약사·피부과 의사 등</small></h2>'+row(rest,'최근 5일 안에 터진 영상이 없어요');
   h+='<div class="panels">';
   h+='<div class="box wide"><h3>많이 언급된 태그 '+tog('tw',[7,20])+'</h3><div class="d">약사 계정 + K뷰티 트렌드 참고 계정 기준</div>'+tagPanel(S.home.tw)+'</div>';
   h+='<div class="box wide"><h3>급상승 태그</h3><div class="d">최근 7일 언급 수 vs 그 전 7일 (3편 이상만)</div>'+risingPanel()+'</div>';
-  h+='<div class="box"><h3>형식별 많이 올라옴 vs 잘 됨 '+tog('fw',[7,20])+'</h3><div class="d">편수 · 히트율(바이럴+터짐 비율)</div>'+fmtPanel(S.home.fw)+'</div>';
-  h+='<div class="box"><h3>광고 많은 브랜드</h3><div class="d">최근 20일 · 유료 광고(AD)와 #ad 추정만 · 틱톡샵 제휴는 제외</div>'+adPanel()+'</div>';
   h+='</div>';
-  h+=growSection();
   $('main').innerHTML=h;
 }
 function growSection(){
@@ -348,6 +354,65 @@ function chipRow(label,key,opts,withCount,numeric){
 function cSort(l){var s=S.c.sort;if(s==='date')return l.sort(function(a,b){return b[P.date].localeCompare(a[P.date])||b[P.views]-a[P.views]});if(s==='views')return l.sort(function(a,b){return b[P.views]-a[P.views]});if(s==='mult')return l.sort(function(a,b){return ((b[P.mult]||0)-(a[P.mult]||0))||b[P.views]-a[P.views]});return l.sort(function(a,b){return ((TIER_RANK[b[P.tier]]||0)-(TIER_RANK[a[P.tier]]||0))||b[P.views]-a[P.views]})}
 function sel(id,opts,val,on){return '<select id="'+id+'" onchange="'+on+'">'+opts.map(function(o){var v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return '<option value="'+esc(v)+'"'+(String(val)===String(v)?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'}
 function jumpTo(id){var el=document.getElementById(id);if(!el)return;var off=document.querySelector('header').offsetHeight+(document.querySelector('.jump')?document.querySelector('.jump').offsetHeight:0)+12;window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-off,behavior:'smooth'})}
+// ---------- INSIGHT ----------
+function grpOf(p){var a=acc(p);if(!a||REF_WHO.indexOf(a.who)>=0)return '';return a.who==='K약사'?'K':'E'}
+function insPosts(){return D.posts.filter(function(p){return !p[P.pin]&&grpOf(p)})}
+function pct(a,b){return b?Math.round(a/b*100):0}
+function insNote(k){var m=(D.meta&&D.meta.insight)||{};return m[k]?'<div class="ins-c"><b>결론</b>'+esc(m[k])+(m.at?'<small>'+esc(m.at)+' AI 정리 · 아래 숫자는 매일 갱신</small>':'')+'</div>':''}
+function exRow(l){return l.length?'<div class="hscroll"><div class="row1">'+l.map(function(p){return card(p)}).join('')+'</div></div>':''}
+function goTopic(t){Object.assign(S.c,{q:'',fmt:'',days:30,tier:'',topic:t,who:'',plat:'',ad:'',size:'',sort:'hit',limit:60,more:true});location.hash='content'}
+function topicStats(ps){var T={};ps.forEach(function(p){var g=grpOf(p);String(p[P.topic]||'').split(', ').filter(Boolean).forEach(function(t){var o=T[t]=T[t]||{t:t,K:0,E:0,Kg:0,Eg:0};o[g]++;if(p[P.tier])o[g+'g']++})});
+  return Object.keys(T).map(function(k){var o=T[k];o.kr=pct(o.Kg,o.K);o.er=pct(o.Eg,o.E);o.sh=o.K/(o.K+o.E);return o})}
+function topicEx(ps,list,g){var out=[];list.slice(0,4).forEach(function(o){ps.filter(function(p){return grpOf(p)===g&&p[P.tier]&&String(p[P.topic]).split(', ').indexOf(o.t)>=0&&out.indexOf(p)<0}).sort(function(a,b){return b[P.views]-a[P.views]}).slice(0,3).forEach(function(p){out.push(p)})});return out}
+function topicRows(l){return l.length?l.map(function(o){return '<div class="irow" onclick="goTopic(\''+o.t+'\')" title="콘텐츠 탭에서 이 주제 영상 보기"><b>'+esc(o.t)+'</b><span>영어권 <b>'+o.er+'%</b> <i>'+o.E+'편</i></span><span>K약사 <b>'+o.kr+'%</b> <i>'+o.K+'편'+(o.K<20?' · 편수 적어 참고만':'')+'</i></span></div>'}).join(''):'<div class="empty">해당 주제가 없어요</div>'}
+function fbar(v,mx,cls,few){return '<span class="fbar"><i class="'+cls+'" style="width:'+Math.max(2,v/mx*100)+'%'+(few?';opacity:.3':'')+'"></i></span>'}
+function renderInsight(){
+  var ps=insPosts(), m=(D.meta&&D.meta.insight)||{};
+  var nK=ps.filter(function(p){return grpOf(p)==='K'}).length;
+  var h='<div class="intro"><b>기획할 때 던지는 질문 다섯 개에 숫자로 답해요.</b><div class="intro-how"><span>최근 30일 영상 '+ps.length+'편 기준 (K약사 '+nK+'편, 영어권 약사·피부과 의사 '+(ps.length-nK)+'편) · K뷰티 트렌드 참고·기획 레퍼런스 계정은 빼고 셌어요</span><span>"반응 좋은 비율" = 그 계정 평소 조회수보다 2배 넘게 나온 영상(반응 좋음·터짐·바이럴)의 비율이에요</span></div></div>';
+  // 1
+  var ts=topicStats(ps);
+  var opp=ts.filter(function(o){return o.sh<0.25&&o.K>=10&&o.kr>=o.er&&o.Eg>=10}).sort(function(a,b){return b.Eg-a.Eg});
+  var gap=ts.filter(function(o){return o.sh<0.25&&o.Eg>=10&&opp.indexOf(o)<0}).sort(function(a,b){return b.Eg-a.Eg});
+  var str=ts.filter(function(o){return o.sh>=0.25&&o.K>=30&&o.kr>=o.er}).sort(function(a,b){return b.Kg-a.Kg});
+  h+='<h2>1. 뭘 찍을까 <small>대주제별 · 반응 좋은 비율과 편수 · 줄을 누르면 그 주제 영상으로 가요</small></h2>'+insNote('topic');
+  h+='<div class="igrp"><h3>넓혀 볼 주제 <small>K약사가 적게 올리지만, 올리면 영어권보다 반응이 좋아요</small></h3>'+topicRows(opp)+'<div class="ins-sub">K약사 예시</div>'+exRow(topicEx(ps,opp,'K'))+'</div>';
+  h+='<div class="igrp"><h3>비어 있는 주제 <small>영어권에선 잘 되는데 K약사는 거의 안 올렸거나 아직 반응이 없어요</small></h3>'+topicRows(gap)+'<div class="ins-sub">영어권 예시</div>'+exRow(topicEx(ps,gap,'E'))+'</div>';
+  h+='<div class="igrp"><h3>K약사 강점 주제 <small>K약사가 많이 올리고 영어권만큼 또는 더 잘 돼요</small></h3>'+topicRows(str)+'<div class="ins-sub">K약사 예시</div>'+exRow(topicEx(ps,str,'K'))+'</div>';
+  // 2
+  var F={};ps.forEach(function(p){if(!p[P.fmt])return;var g=grpOf(p),o=F[p[P.fmt]]=F[p[P.fmt]]||{K:0,E:0,Kg:0,Eg:0};o[g]++;if(p[P.tier])o[g+'g']++});
+  var fl=FORMATS.map(function(f){var o=F[f[0]]||{K:0,E:0,Kg:0,Eg:0};return {f:f[0],K:o.K,E:o.E,kr:pct(o.Kg,o.K),er:pct(o.Eg,o.E)}}).filter(function(o){return o.E>=20||o.K>=10});
+  var mx=Math.max.apply(null,fl.map(function(o){return Math.max(o.kr,o.er)}).concat([1]));
+  h+='<h2>2. 어떻게 찍을까 <small>형식별 반응 좋은 비율 · 터진 영상의 첫 장면</small></h2>'+insNote('fmt');
+  h+='<div class="igrp"><h3>형식별 반응 좋은 비율</h3>'+fl.map(function(o){return '<div class="frow2"><b>'+esc(o.f)+'</b><div><div class="fl2">'+fbar(o.er,mx,'e',o.E<20)+'<span>영어권 <b>'+o.er+'%</b> <i>'+o.E+'편'+(o.E<20?' · 편수 적어 참고만':'')+'</i></span></div><div class="fl2">'+fbar(o.kr,mx,'k',o.K<20)+'<span>K약사 <b>'+(o.K?o.kr+'%':'-')+'</b> <i>'+o.K+'편'+(o.K<20?' · 편수 적어 참고만':'')+'</i></span></div></div></div>'}).join('')+'</div>';
+  var hk=m.hooks||[];
+  if(hk.length)h+='<div class="igrp"><h3>터진 영상의 첫 장면 패턴 <small>최근 터진 영상의 훅을 AI가 묶었어요</small></h3>'+hk.map(function(x,i){var l=(x.ids||[]).map(function(k){return D.byId[k]}).filter(Boolean);return '<div class="hk"><div class="hk-t"><span class="ins-n">'+(i+1)+'</span><b>'+esc(x.name)+'</b></div><div class="ins-t">'+esc(x.text)+'</div>'+(l.length?'<details><summary>예시 영상 '+l.length+'편</summary>'+exRow(l)+'</details>':'')+'</div>'}).join('')+'</div>';
+  // 3
+  var B=[['s','팔로워 1만 미만'],['m','1만~10만'],['l','10만~50만'],['xl','50만 이상']];
+  var q=function(arr,x){var s=arr.slice().sort(function(a,b){return a-b});return s[Math.floor((s.length-1)*x)]};
+  var V={};ps.forEach(function(p){var a=acc(p);var k=sizeOf(a.f)+grpOf(p);(V[k]=V[k]||[]).push(Number(p[P.views])||0)});
+  h+='<h2>3. 우리 규모에선 몇 회면 잘 된 걸까 <small>계정 팔로워 규모별 영상 조회수</small></h2>'+insNote('size');
+  h+='<div class="igrp">'+B.map(function(b){var cell=function(g,lab){var v=V[b[0]+g]||[];return v.length>=20?'<span>'+lab+' 보통 <b>'+fmtN(q(v,.5))+'</b> · 상위 10% <b>'+fmtN(q(v,.9))+'</b> 이상 <i>'+v.length+'편</i></span>':'<span>'+lab+' <i>계정이 적어 계산 안 함</i></span>'};return '<div class="irow s"><b>'+b[1]+'</b>'+cell('K','K약사')+cell('E','영어권')+'</div>'}).join('');
+  var smallHit=ps.filter(function(p){var a=acc(p);return grpOf(p)==='K'&&sizeOf(a.f)==='s'&&p[P.views]>=q(V.sK||[0],.9)}).sort(function(a,b){return b[P.views]-a[P.views]}).slice(0,10);
+  h+=(smallHit.length?'<div class="ins-sub">팔로워 1만 미만 K약사 계정에서 상위 10%를 넘은 영상</div>'+exRow(smallHit):'')+'</div>';
+  // 4
+  var gl=D.accounts.filter(function(a){return a.g7!=null&&REF_WHO.indexOf(a.who)<0&&a.f>=1000}).sort(function(a,b){return b.g7-a.g7}).slice(0,6);
+  h+='<h2>4. 누가 빨리 컸나 <small>7일 팔로워 증가율 · 팔로워 1천 이상</small></h2><p class="sub">어떤 형식·주제를 늘려서 컸는지 분석은 팔로워 기록이 한 달 쌓이는 1월부터 붙여요.</p>';
+  h+=gl.length?gl.map(function(a,i){var gain=Math.round(a.f-a.f/(1+a.g7/100));return '<div class="grow-head"><span class="ins-n">'+(i+1)+'</span><b class="up">+'+a.g7+'%</b><span class="note">7일 동안 약 '+fmtN(gain)+'명 증가'+(a.g30!=null?' · 30일 '+(a.g30>=0?'+':'')+a.g30+'%':'')+'</span></div>'+accCard(a)}).join(''):'<div class="empty">팔로워 기록을 12/4부터 매일 쌓고 있어요. 일주일 치가 모이면 여기에 보여요.</div>';
+  // 5
+  var W={};ps.forEach(function(p){var w=acc(p).who;var o=W[w]=W[w]||{n:0,ad:0,shop:0};o.n++;if(p[P.ad]==='AD'||p[P.ad]==='AD 추정')o.ad++;if(p[P.ad]==='샵 제휴')o.shop++});
+  var BO={};D.accounts.forEach(function(a){if(REF_WHO.indexOf(a.who)>=0)return;var o=BO[a.who]=BO[a.who]||{n:0,bo:0};o.n++;if(a.bo)o.bo++});
+  h+='<h2>5. 돈은 어디서 나오나 <small>계정 그룹별 광고·틱톡샵 영상 비율 · 자기 사업 운영 계정 비율</small></h2>'+insNote('money');
+  h+='<div class="igrp">'+WHO.filter(function(w){return W[w]&&W[w].n>=50}).map(function(w){var o=W[w],b=BO[w]||{n:0,bo:0};return '<div class="irow s"><b>'+esc(w)+'</b><span>광고 영상 <b>'+pct(o.ad,o.n)+'%</b> · 틱톡샵 제휴 <b>'+pct(o.shop,o.n)+'%</b> <i>'+o.n+'편</i></span><span>자기 브랜드·클리닉 운영 <b>'+b.bo+'</b>/'+b.n+'명</span></div>'}).join('')+'</div>';
+  h+='<div class="box" style="margin-top:14px"><h3>광고 많은 브랜드</h3><div class="d">최근 20일 · 유료 광고와 #ad 추정만 · 틱톡샵 제휴는 제외</div>'+adPanel()+'</div>';
+  $('main').innerHTML=h;
+}
+function homeSummary(){
+  var m=D.meta||{}, items=m.weekly_items||[];
+  if(!items.length)return '';
+  return '<h2>이번 주 요약 <small>AI 분석 · '+esc(m.weekly_range||'')+'</small></h2><div class="ins-box">'+items.map(function(it,i){var ps=(it.ids||[]).map(function(k){return D.byId[k]}).filter(Boolean);
+    return '<div class="ins-item"><span class="ins-n">'+(i+1)+'</span><div class="ins-t">'+esc(it.text)+'</div>'+(ps.length?'<details><summary>예시 영상 '+ps.length+'편</summary>'+exRow(ps)+'</details>':'')+'</div>'}).join('')+'</div>';
+}
 function renderContent(){
   var c=S.c;
   var hid=['size','topic','tier','plat','ad'].filter(function(k){return c[k]}).length+(c.sort!=='hit'?1:0);
