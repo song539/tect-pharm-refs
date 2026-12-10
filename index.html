@@ -132,6 +132,7 @@ h2 small{font-size:13px;font-weight:400;color:var(--mut)}
 .fmore{display:flex;justify-content:center;padding:8px 0}.fmore button{font:inherit;font-size:13px;border:0;background:none;color:var(--acc);font-weight:600;cursor:pointer}
 #tip{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90vw;background:#231F20;color:#fff;font-size:13px;line-height:1.5;padding:10px 14px;border-radius:10px;z-index:99;display:none;box-shadow:0 4px 16px rgba(0,0,0,.2)}#tip.on{display:block}
 .star.static{cursor:default}
+.wstar{border:0;background:none;font-size:24px;line-height:1;color:#C9BFB5;cursor:pointer;padding:0 2px}.wstar.on{color:#E0A100}.wstar:hover{color:#E0A100}
 .abtn{margin-left:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-end}.abtn .star{margin-left:0}
 .wbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:16px;font-size:13px;color:var(--mut)}.wbar b{color:var(--fg)}.wbar button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;cursor:pointer}
 .an a.inl{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
@@ -206,7 +207,7 @@ var FORMATS = [
  ['쇼핑·하울형','사는 과정·산 물건 중심','하울, 언박싱, 쇼핑 동행. 판정이 들어가면 판정형.'],
  ['상황·일상형','말보다 장면, 하루 보여주기','브이로그, 근무 일상, GRWM.']
 ];
-var TOPICS = ['K뷰티 제품','스킨케어 성분','여드름','기미·색소','안티에이징·주름','민감·장벽·피부질환','선케어','바디·헤어·두피','피부과 시술·처방약','영양제','약·OTC','GLP-1·체중','여성 건강','운동·근육','남성 건강','한국 약국·의료 문화','약사 직업 이야기','일상·라이프','건강 상식'];
+var TOPICS = ['K뷰티 제품','스킨케어 성분','여드름','기미·색소','안티에이징·주름','민감·장벽·피부질환','선케어','헤어·탈모','바디','감기·독감·호흡기','피부과 시술·처방약','영양제','약·OTC','GLP-1·체중','여성 건강','운동·근육','남성 건강','한국 약국·의료 문화','약사 직업 이야기','일상·라이프','건강 상식'];
 var WHO = ['K약사','아시아계 북미 약사','미국 약사','미국 피부과 의사','GLP-1·운동 약사·의사','기타 영어권','K뷰티 트렌드 참고','기획 레퍼런스'];
 var COLORS = ['#3E1217','#75C3ED','#A0525A','#1F5F86','#C9959A','#B9BBAE','#4D9FCB','#6B6D60','#BFDFF2'];
 function isNew(a){return a.added&&a.added>'2026-12-04'&&age(a.added)<=7}
@@ -238,7 +239,7 @@ function pkOf(a){return a.pk||String(a.h).toLowerCase()}
 function teamWatch(){var o=[];D.accounts.forEach(function(a){if(a.st&&o.indexOf(pkOf(a))<0)o.push(pkOf(a))});return o}
 function myWatch(){return WATCH||teamWatch()}
 function watchSet(){var o={};myWatch().forEach(function(k){o[k]=1});return o}
-function toggleWatch(pk,btn,ev){if(ev)ev.stopPropagation();var l=myWatch().slice();var i=l.indexOf(pk);if(i>=0)l.splice(i,1);else l.push(pk);WATCH=l;localStorage.setItem('refWatch',JSON.stringify(l));if(btn){var on=i<0;btn.classList.toggle('on',on);btn.textContent=on?'✓ 모니터링 중':'＋ 모니터링'}var c=$('wCnt');if(c)c.textContent=l.length}
+function toggleWatch(pk,btn,ev){if(ev)ev.stopPropagation();var l=myWatch().slice();var i=l.indexOf(pk);if(i>=0)l.splice(i,1);else l.push(pk);WATCH=l;localStorage.setItem('refWatch',JSON.stringify(l));if(btn){var on=i<0;btn.classList.toggle('on',on);btn.textContent=on?'★':'☆'}var c=$('wCnt');if(c)c.textContent=l.length}
 function watchLink(btn){var u=location.origin+location.pathname+'?watch='+encodeURIComponent(myWatch().join(','))+'#home';var ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();btn.textContent='링크 복사됨'}
 function resetWatch(){if(!confirm('내가 고른 목록을 지우고 팀 기본 목록으로 돌아갈까요?'))return;localStorage.removeItem('refWatch');WATCH=null;route()}
 function sizeOf(f){f=Number(f)||0;return f<1e4?'s':f<1e5?'m':f<5e5?'l':'xl'}
@@ -271,6 +272,8 @@ function load(){
     D=d; ACC={}; D.byId={};
     d.accounts.forEach(function(a){ACC[a.p+'|'+String(a.h).toLowerCase()]=a});
     d.posts.forEach(function(p){D.byId[p[0]+'|'+p[1]]=p});
+    var tc={};d.posts.forEach(function(p){var k=p[0]+'|'+String(p[3]).toLowerCase();var o=tc[k]=tc[k]||{};String(p[13]||'').split(', ').forEach(function(t){if(t&&t!=='일상·라이프'&&TOPICS.indexOf(t)>=0)o[t]=(o[t]||0)+1})});
+    d.accounts.forEach(function(a){var o=tc[a.p+'|'+String(a.h).toLowerCase()];if(!o)return;var ks=Object.keys(o).sort(function(x,y){return o[y]-o[x]});if(ks.length)a.top=ks.slice(0,3)});
     updBasketBtn();
     $('upd').textContent='업데이트 '+d.at.replace('T',' ').slice(5,16)+' · 계정 '+d.accounts.length+' · 최근 30일 영상 '+d.posts.length;
     route();
@@ -302,7 +305,7 @@ function renderHome(){
   h+='<h2>최근 5일 터진 콘텐츠 · 한국 약사 <small>최신순 · '+kr.length+'편 · 바이럴 / 터짐 / 반응 좋음</small></h2><p class="sub">한국에 사는 약사가 영어로 올린 영상이에요. 가로로 넘겨 보세요.</p>'+row(kr,'최근 5일 안에 터진 한국 약사 영상이 없어요');
   h+='<h2>최근 5일 터진 콘텐츠 · 그 외 <small>최신순 · '+rest.length+'편 · 미국 약사·피부과 의사 등</small></h2>'+row(rest,'최근 5일 안에 터진 영상이 없어요');
   h+='<h2>K약사 30일 베스트 <small>한국에 사는 약사가 영어로 올린 영상 · 조회수순 상위 '+krBest.length+'편</small></h2>'+row(krBest,'아직 없어요');
-  h+='<h2>모니터링 계정 최근 업로드 '+tog('sw',[1,3])+' <small>'+(WATCH?'내가 고른 '+WATCH.length+'명':'팀 기본 목록 '+myWatch().length+'명')+' · 조회수순 · '+starL.length+'편 · 터진 것만이 아니라 전부</small></h2><p class="sub">'+(WATCH?'이 브라우저에 저장된 내 목록이에요. ':'아직 내 목록이 없어서 팀 기본 목록을 보여줘요. ')+'<a href="#accounts" onclick="S.a.star=false">계정 탭</a>에서 ＋ 모니터링을 눌러 사람마다 다르게 고를 수 있어요.</p>';
+  h+='<h2>모니터링 계정 최근 업로드 '+tog('sw',[1,3])+' <small>'+(WATCH?'내가 고른 '+WATCH.length+'명':'팀 기본 목록 '+myWatch().length+'명')+' · 조회수순 · '+starL.length+'편 · 터진 것만이 아니라 전부</small></h2><p class="sub">'+(WATCH?'이 브라우저에 저장된 내 목록이에요. ':'아직 내 목록이 없어서 팀 기본 목록을 보여줘요. ')+'<a href="#accounts" onclick="S.a.star=false">계정 탭</a>에서 계정 카드의 ☆를 눌러 사람마다 다르게 고를 수 있어요.</p>';
   h+=starL.length?'<div class="hscroll"><div class="row1">'+starL.map(function(p){return card(p)}).join('')+'</div></div>':'<div class="empty">모니터링 계정이 최근 '+S.home.sw+'일 안에 올린 영상이 없어요.</div>';
   h+='<h2>키워드 트렌드 <small>영상 캡션·대본에서 AI가 뽑은 키워드 기준 · 키워드를 누르면 그 영상들을 볼 수 있어요</small></h2>';
   h+='<div class="panels" style="margin-top:12px">';
@@ -481,7 +484,7 @@ function renderAccounts(){
   var key={f:'ft',g:'g30',hr:'hr',med:'med'}[s.sort]||'ft';
   l.sort(function(x,y){return (y[key]==null?-1e9:y[key])-(x[key]==null?-1e9:x[key])});
   var h=!ADMIN?'':'<div class="addbox"><b style="font-size:13px">수집할 계정 추가</b>'+sel('addPlat',[['tiktok','틱톡'],['instagram','인스타']],'tiktok','')+'<input id="addH" placeholder="핸들 또는 프로필 링크 (예: @pharmacist_name)"><button onclick="addAcc()">추가</button><div class="msg" id="addMsg">추가한 계정은 다음 날 아침 수집부터 들어가요.</div></div>';
-  h+='<div class="wbar"><b>내 모니터링 <span id="wCnt">'+myWatch().length+'</span>명</b><span>'+(WATCH?'이 브라우저에 저장된 내 목록이에요. 다른 기기나 다른 사람에게 같은 목록을 보내려면 링크를 복사하세요.':'아직 내 목록이 없어서 팀 기본 목록이 적용돼 있어요. 카드의 ＋ 모니터링을 누르면 내 목록이 만들어져요.')+'</span><button onclick="watchLink(this)">내 목록 링크 복사</button>'+(WATCH?'<button onclick="resetWatch()">팀 기본 목록으로 되돌리기</button>':'')+'</div>';
+  h+='<div class="wbar"><b>내 모니터링 <span id="wCnt">'+myWatch().length+'</span>명</b><span>'+(WATCH?'이 브라우저에 저장된 내 목록이에요. 다른 기기나 다른 사람에게 같은 목록을 보내려면 링크를 복사하세요.':'아직 내 목록이 없어서 팀 기본 목록이 적용돼 있어요. 카드 오른쪽 ☆를 누르면 내 목록이 만들어져요.')+'</span><button onclick="watchLink(this)">내 목록 링크 복사</button>'+(WATCH?'<button onclick="resetWatch()">팀 기본 목록으로 되돌리기</button>':'')+'</div>';
   h+='<div class="filters">'+
    sel('aSort',[['f','팔로워순'],['g','30일 성장률순'],['hr','히트율순'],['med','평소 조회수순']],s.sort,'S.a.sort=this.value;renderAccounts()')+
    sel('aPlat',[['','틱톡+인스타'],['tiktok','틱톡'],['instagram','인스타']],s.plat,'S.a.plat=this.value;renderAccounts()')+
@@ -490,7 +493,7 @@ function renderAccounts(){
    sel('aTopic',[['','대주제 전체']].concat(TOPICS),s.topic,'S.a.topic=this.value;renderAccounts()')+
    '<label><input type="checkbox" '+(s.newOnly?'checked':'')+' onchange="S.a.newOnly=this.checked;renderAccounts()">최근 7일 신규</label>'+
    '<label><input type="checkbox" '+(s.bo?'checked':'')+' onchange="S.a.bo=this.checked;renderAccounts()">브랜드·사업 운영자</label>'+
-   '<label><input type="checkbox" '+(s.star?'checked':'')+' onchange="S.a.star=this.checked;renderAccounts()">모니터링만</label>'+
+   '<label><input type="checkbox" '+(s.star?'checked':'')+' onchange="S.a.star=this.checked;renderAccounts()">★ 모니터링만</label>'+
    '<label title="팔로워가 아주 적은 신규 계정은 평소 조회수 계산이 안 돼서 숨겨요"><input type="checkbox" '+(s.small?'checked':'')+' onchange="S.a.small=this.checked;renderAccounts()">팔로워 1천 미만 숨기기</label>'+
    '</div><p class="sub">'+l.length+'명 (같은 사람의 틱톡·인스타는 한 카드) · 히트율 = 최근 30일 영상 중 바이럴·터짐 비율 (반응 좋음 제외)</p>';
   h+=l.slice(0,s.limit).map(accCard).join('');
@@ -504,7 +507,7 @@ function accCard(a){
   var rec=(a.recent||[]).map(function(r){var rp=r[6]||a.p;return '<div class="pc" onclick="openPost(\''+rp+'\',\''+esc(r[0])+'\')"><div class="th" style="background-image:url(\''+thumb(r[2])+'\')">'+(r[5]?'<span class="bd '+tierCls(r[5])+'">'+r[5]+'</span>':'')+'<span class="pl">'+platKo(rp)+'</span></div><div class="pb"><b>'+fmtN(r[4])+'</b> · '+sd(r[3])+'</div></div>'}).join('');
   var plats=(a.all||[a]).map(function(x){return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener" class="platl">'+platKo(x.p)+' @'+esc(x.h)+' '+fmtN(x.f)+'</a>'}).join('');
   var g=a.g30!=null?(a.g30>=0?'+':'')+a.g30+'%':'기록 중';
-  return '<div class="ac"><div><div class="ah">'+(a.av?'<div class="av" style="background-image:url(\''+thumb(a.av)+'\')"></div>':'<div class="av">'+esc(String(a.h).slice(0,1).toUpperCase())+'</div>')+'<div><div class="an"><a class="inl" title="이 사람 영상을 사이트에서 보기" onclick="goHandle(\''+esc((a.all||[a]).map(function(x){return String(x.h).toLowerCase()}).join(','))+'\')">@'+esc(a.h)+'</a></div><div class="aw">'+esc(a.who)+(isNew(a)?' · <span title="사이트 수집에 최근 추가된 계정">새로 추가</span>':'')+'</div><div class="plats">'+plats+'</div></div>'+'<span class="abtn"><button class="star'+(isW(a)?' on':'')+'" onclick="toggleWatch(\''+esc(pkOf(a))+'\',this,event)">'+(isW(a)?'✓ 모니터링 중':'＋ 모니터링')+'</button>'+(ADMIN?'<button class="star'+(a.st?' on':'')+'" title="아직 내 목록이 없는 사람에게 보이는 기본 목록" onclick="toggleStar(\''+a.p+'\',\''+esc(a.h)+'\',this)">'+(a.st?'★ 팀 기본':'☆ 팀 기본')+'</button>':'')+'</span>'+'</div>'+
+  return '<div class="ac"><div><div class="ah">'+(a.av?'<div class="av" style="background-image:url(\''+thumb(a.av)+'\')"></div>':'<div class="av">'+esc(String(a.h).slice(0,1).toUpperCase())+'</div>')+'<div><div class="an"><a class="inl" title="이 사람 영상을 사이트에서 보기" onclick="goHandle(\''+esc((a.all||[a]).map(function(x){return String(x.h).toLowerCase()}).join(','))+'\')">@'+esc(a.h)+'</a></div><div class="aw">'+esc(a.who)+(isNew(a)?' · <span title="사이트 수집에 최근 추가된 계정">새로 추가</span>':'')+'</div><div class="plats">'+plats+'</div></div>'+'<span class="abtn"><button class="wstar'+(isW(a)?' on':'')+'" title="모니터링 (홈에 이 계정 최근 영상이 떠요)" onclick="toggleWatch(\''+esc(pkOf(a))+'\',this,event)">'+(isW(a)?'★':'☆')+'</button>'+(ADMIN?'<button class="star'+(a.st?' on':'')+'" title="아직 내 목록이 없는 사람에게 보이는 기본 목록" onclick="toggleStar(\''+a.p+'\',\''+esc(a.h)+'\',this)">'+(a.st?'★ 팀 기본':'☆ 팀 기본')+'</button>':'')+'</span>'+'</div>'+
    '<div class="stats"><span>팔로워 합계 <b>'+fmtN(a.ft||a.f)+'</b></span><span title="팔로워를 12/4부터 매일 기록해요">30일 성장 <b>'+g+'</b></span><span title="최근 30일 영상 중 바이럴·터짐 비율 (5편 미만이면 -)">히트율 <b>'+(a.n30>=5?a.hr+'%':'-')+'</b></span><span title="최근 90일 영상 조회수 중앙값">평소 조회수 <b>'+(a.med?fmtN(a.med):'-')+'</b></span><span>30일 영상 <b>'+a.n30+'</b></span>'+(a.mm?'<span title="최근 30일 영상 중 평소 대비 가장 높은 배수">최고 <b>'+a.mm+'배</b></span>':'')+'</div>'+
    mix+(a.recap?'<div class="recap">'+esc(a.recap)+'</div>':'')+'<div class="chips">'+(a.bo?String(a.bo).split(/,\s*/).map(function(b){return '<span class="chip b">'+esc(b)+'</span>'}).join(''):'')+(a.top||[]).map(function(t){return '<span class="chip">'+esc(t)+'</span>'}).join('')+'</div></div>'+
    '<div class="th4">'+rec+'</div></div>';
