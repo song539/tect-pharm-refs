@@ -118,9 +118,11 @@ h2 small{font-size:13px;font-weight:400;color:var(--mut)}
 .loading{padding:60px 0;text-align:center;color:var(--mut)}
 .more-btn{display:block;margin:16px auto;font:inherit;font-size:13px;padding:8px 18px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
 .note{font-size:11px;color:var(--mut)}
-.tr{padding:10px 0;border-bottom:1px solid #EDEEE6;cursor:pointer}.tr:last-child{border-bottom:0}.tr:hover .tr-t{text-decoration:underline}
-.tr-h{display:flex;align-items:center;gap:8px;font-size:13px}.tr-t{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tr-d{font-size:12px;line-height:1.5;color:#55584F;margin-top:3px}
+.box.wide{grid-column:1/-1}
+.tr{display:flex;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid #EDEEE6;cursor:pointer;font-size:13px}.tr:last-child{border-bottom:0}.tr:hover .tr-t{text-decoration:underline}
+.tr-t{width:170px;flex-shrink:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-d{flex:1;min-width:0;font-size:12.5px;line-height:1.5;color:#55584F}.tr-e{flex:1}
+.tr-s{flex-shrink:0;display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:150px;justify-content:flex-end}
+@media(max-width:820px){.tr{flex-wrap:wrap;gap:4px 10px}.tr-t{width:auto;flex:1}.tr-d{order:3;flex-basis:100%}}
 .intro{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:22px;font-size:13px;line-height:1.7;color:#3a3536}
 .intro b{font-size:15px;color:var(--fg)}
 .intro-how{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}.intro-how>span:before{content:'· '}
@@ -270,8 +272,8 @@ function renderHome(){
   h+='<h2>최근 5일 터진 콘텐츠 · 그 외 <small>최신순 · '+rest.length+'편 · 미국 약사·피부과 의사 등</small></h2>'+row(rest,'최근 5일 안에 터진 영상이 없어요');
   h+=insightSection();
   h+='<div class="panels">';
-  h+='<div class="box"><h3>많이 언급된 태그 '+tog('tw',[7,20])+'</h3><div class="d">약사 계정 + K뷰티 트렌드 참고 계정 기준</div>'+tagPanel(S.home.tw)+'</div>';
-  h+='<div class="box"><h3>급상승 태그</h3><div class="d">최근 7일 언급 수 vs 그 전 7일 (3편 이상만)</div>'+risingPanel()+'</div>';
+  h+='<div class="box wide"><h3>많이 언급된 태그 '+tog('tw',[7,20])+'</h3><div class="d">약사 계정 + K뷰티 트렌드 참고 계정 기준</div>'+tagPanel(S.home.tw)+'</div>';
+  h+='<div class="box wide"><h3>급상승 태그</h3><div class="d">최근 7일 언급 수 vs 그 전 7일 (3편 이상만)</div>'+risingPanel()+'</div>';
   h+='<div class="box"><h3>형식별 많이 올라옴 vs 잘 됨 '+tog('fw',[7,20])+'</h3><div class="d">편수 · 히트율(바이럴+터짐 비율)</div>'+fmtPanel(S.home.fw)+'</div>';
   h+='<div class="box"><h3>광고 많은 브랜드</h3><div class="d">최근 20일 · 유료 광고(AD)와 #ad 추정만 · 틱톡샵 제휴는 제외</div>'+adPanel()+'</div>';
   h+='</div>';
@@ -295,9 +297,9 @@ function insightSection(){
 function tog(k,opts){return '<span class="tog">'+opts.map(function(o){return '<button class="'+(S.home[k]===o?'on':'')+'" onclick="S.home.'+k+'='+o+';renderHome()">'+o+'일</button>'}).join('')+'</span>'}
 function tagCount(from,to){var c={};D.posts.forEach(function(p){var g=age(p[P.date]);if(g<from||g>=to)return;String(p[P.tags]||'').split(',').forEach(function(t){t=t.trim().toLowerCase();if(t)c[t]=(c[t]||0)+1})});return c}
 function rows(list){return list.length?list.join(''):'<div class="empty">데이터가 더 쌓이면 보여요</div>'}
-function tagNote(k){var m=(D.meta&&D.meta.tag_notes)||{};return m[k]?'<div class="tr-d">'+esc(m[k])+'</div>':''}
-function tagPanel(n){var c=tagCount(0,n);var ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,10);var mx=c[ks[0]]||1;return rows(ks.map(function(k){return '<div class="tr" onclick="goSearch(\''+esc(k)+'\')"><div class="tr-h"><span class="tr-t">#'+esc(k)+'</span><span class="bar"><i style="width:'+(c[k]/mx*100)+'%"></i></span><span class="n">'+c[k]+'편</span></div>'+tagNote(k)+'</div>'}))}
-function risingPanel(){var a=tagCount(0,7),b=tagCount(7,14);var ks=Object.keys(a).filter(function(k){return a[k]>=3}).map(function(k){return [k,b[k]?Math.round((a[k]-b[k])/b[k]*100):null,a[k]]}).filter(function(x){return x[1]===null||x[1]>0}).sort(function(x,y){return (y[1]===null?999:y[1])-(x[1]===null?999:x[1])||y[2]-x[2]}).slice(0,8);return rows(ks.map(function(x){return '<div class="tr" onclick="goSearch(\''+esc(x[0])+'\')"><div class="tr-h"><span class="tr-t">#'+esc(x[0])+'</span><span class="n up">'+(x[1]===null?'새로 등장':'+'+x[1]+'%')+'</span><span class="n">'+x[2]+'편</span></div>'+tagNote(x[0])+'</div>'}))}
+function tagNote(k){var m=(D.meta&&D.meta.tag_notes)||{};return m[k]?'<span class="tr-d">'+esc(m[k])+'</span>':'<span class="tr-e"></span>'}
+function tagPanel(n){var c=tagCount(0,n);var ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).slice(0,10);var mx=c[ks[0]]||1;return rows(ks.map(function(k){return '<div class="tr" onclick="goSearch(\''+esc(k)+'\')"><span class="tr-t">#'+esc(k)+'</span>'+tagNote(k)+'<span class="tr-s"><span class="bar"><i style="width:'+(c[k]/mx*100)+'%"></i></span><span class="n">'+c[k]+'편</span></span></div>'}))}
+function risingPanel(){var a=tagCount(0,7),b=tagCount(7,14);var ks=Object.keys(a).filter(function(k){return a[k]>=3}).map(function(k){return [k,b[k]?Math.round((a[k]-b[k])/b[k]*100):null,a[k]]}).filter(function(x){return x[1]===null||x[1]>0}).sort(function(x,y){return (y[1]===null?999:y[1])-(x[1]===null?999:x[1])||y[2]-x[2]}).slice(0,8);return rows(ks.map(function(x){return '<div class="tr" onclick="goSearch(\''+esc(x[0])+'\')"><span class="tr-t">#'+esc(x[0])+'</span>'+tagNote(x[0])+'<span class="tr-s"><span class="n up">'+(x[1]===null?'새로 등장':'+'+x[1]+'%')+'</span><span class="n">'+x[2]+'편</span></span></div>'}))}
 function fmtPanel(n){var c={},hh={};D.posts.forEach(function(p){if(!inDays(p,n)||!p[P.fmt]||!notTrend(p))return;c[p[P.fmt]]=(c[p[P.fmt]]||0)+1;if(hitOnly(p))hh[p[P.fmt]]=(hh[p[P.fmt]]||0)+1});var ks=FORMATS.map(function(f){return f[0]}).filter(function(k){return c[k]}).sort(function(a,b){return c[b]-c[a]});var mx=c[ks[0]]||1;return rows(ks.map(function(k){var r=Math.round((hh[k]||0)/c[k]*100);return '<div class="r"><span class="l">'+k+'</span><span class="bar"><i style="width:'+(c[k]/mx*100)+'%"></i></span><span class="n">'+c[k]+'편 · 히트 '+r+'%</span></div>'}))}
 function growPanel(){var l=D.accounts.filter(function(a){return a.g7!=null&&REF_WHO.indexOf(a.who)<0}).sort(function(a,b){return b.g7-a.g7}).slice(0,5);if(!l.length)return '<div class="empty">팔로워 기록을 12/4부터 시작했어요. 일주일 뒤(12/11)부터 보여요.</div>';return l.map(function(a){return '<div class="r"><span class="l">@'+esc(a.h)+' <span class="note">'+esc(a.who)+' · '+(a.p==='tiktok'?'틱톡':'인스타')+'</span></span><span class="n">'+fmtN(a.f)+'</span><span class="n up">+'+a.g7+'%</span></div>'}).join('')}
 function brandKey(k){var kk=String(k).toLowerCase().replace(/_?official$|\.official$|_?global$|\.global$|_?us$/,'').replace(/[^a-z0-9가-힣]/g,'');var al=(D.meta&&D.meta.brand_alias)||{};return al[kk]||kk}
