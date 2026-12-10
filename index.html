@@ -304,9 +304,10 @@ function renderHome(){
   h+='<h2>K약사 30일 베스트 <small>한국에 사는 약사가 영어로 올린 영상 · 조회수순 상위 '+krBest.length+'편</small></h2>'+row(krBest,'아직 없어요');
   h+='<h2>모니터링 계정 최근 업로드 '+tog('sw',[1,3])+' <small>'+(WATCH?'내가 고른 '+WATCH.length+'명':'팀 기본 목록 '+myWatch().length+'명')+' · 조회수순 · '+starL.length+'편 · 터진 것만이 아니라 전부</small></h2><p class="sub">'+(WATCH?'이 브라우저에 저장된 내 목록이에요. ':'아직 내 목록이 없어서 팀 기본 목록을 보여줘요. ')+'<a href="#accounts" onclick="S.a.star=false">계정 탭</a>에서 ＋ 모니터링을 눌러 사람마다 다르게 고를 수 있어요.</p>';
   h+=starL.length?'<div class="hscroll"><div class="row1">'+starL.map(function(p){return card(p)}).join('')+'</div></div>':'<div class="empty">모니터링 계정이 최근 '+S.home.sw+'일 안에 올린 영상이 없어요.</div>';
-  h+='<div class="panels">';
-  h+='<div class="box wide"><h3>많이 언급된 태그 '+tog('tw',[7,20])+'</h3><div class="d">약사 계정 + K뷰티 트렌드 참고 계정 기준</div>'+tagPanel(S.home.tw)+'</div>';
-  h+='<div class="box wide"><h3>급상승 태그</h3><div class="d">최근 7일 언급 수 vs 그 전 7일 (3편 이상만)</div>'+risingPanel()+'</div>';
+  h+='<h2>키워드 트렌드 <small>영상 캡션·대본에서 AI가 뽑은 키워드 기준 · 키워드를 누르면 그 영상들을 볼 수 있어요</small></h2>';
+  h+='<div class="panels" style="margin-top:12px">';
+  h+='<div class="box wide"><h3>많이 언급된 키워드 '+tog('tw',[7,20])+'</h3><div class="d">약사 계정 + K뷰티 트렌드 참고 계정 기준</div>'+tagPanel(S.home.tw)+'</div>';
+  h+='<div class="box wide"><h3>급상승 키워드</h3><div class="d">최근 7일 언급 수 vs 그 전 7일 (3편 이상만)</div>'+risingPanel()+'</div>';
   h+='</div>';
   $('main').innerHTML=h;
 }
