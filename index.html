@@ -132,6 +132,8 @@ h2 small{font-size:13px;font-weight:400;color:var(--mut)}
 .fmore{display:flex;justify-content:center;padding:8px 0}.fmore button{font:inherit;font-size:13px;border:0;background:none;color:var(--acc);font-weight:600;cursor:pointer}
 #tip{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90vw;background:#231F20;color:#fff;font-size:13px;line-height:1.5;padding:10px 14px;border-radius:10px;z-index:99;display:none;box-shadow:0 4px 16px rgba(0,0,0,.2)}#tip.on{display:block}
 .star.static{cursor:default}
+.abtn{margin-left:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-end}.abtn .star{margin-left:0}
+.wbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:16px;font-size:13px;color:var(--mut)}.wbar b{color:var(--fg)}.wbar button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;cursor:pointer}
 .an a.inl{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
 .mi h4 a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);cursor:pointer}
 .adb.s{background:#1F5F86}
@@ -231,6 +233,14 @@ var BASKET=[];try{BASKET=JSON.parse(localStorage.getItem('refBasket')||'[]')}cat
 var ADMIN=false;try{if(/[?&]admin=1/.test(location.search))localStorage.setItem('refAdmin','1');if(/[?&]admin=0/.test(location.search))localStorage.removeItem('refAdmin');ADMIN=localStorage.getItem('refAdmin')==='1'}catch(e){}
 function showTip(t){var el=$('tip');if(!el){el=document.createElement('div');el.id='tip';document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(window._tipT);window._tipT=setTimeout(function(){el.classList.remove('on')},3500)}
 document.addEventListener('click',function(e){if(!window.matchMedia('(hover: none)').matches)return;var t=e.target.closest&&e.target.closest('[title]');if(!t||!t.getAttribute('title'))return;if(!(t.closest('.pc')||t.closest('.stats')||t.closest('.intro')||t.closest('.kv')))return;e.stopPropagation();e.preventDefault();showTip(t.getAttribute('title'))},true);
+var WATCH=null;try{var wq=location.search.match(/[?&]watch=([^&#]*)/);if(wq){localStorage.setItem('refWatch',JSON.stringify(decodeURIComponent(wq[1]).split(',').filter(Boolean)));history.replaceState(null,'',location.pathname+location.hash)}var ws0=localStorage.getItem('refWatch');WATCH=ws0?JSON.parse(ws0):null}catch(e){}
+function pkOf(a){return a.pk||String(a.h).toLowerCase()}
+function teamWatch(){var o=[];D.accounts.forEach(function(a){if(a.st&&o.indexOf(pkOf(a))<0)o.push(pkOf(a))});return o}
+function myWatch(){return WATCH||teamWatch()}
+function watchSet(){var o={};myWatch().forEach(function(k){o[k]=1});return o}
+function toggleWatch(pk,btn,ev){if(ev)ev.stopPropagation();var l=myWatch().slice();var i=l.indexOf(pk);if(i>=0)l.splice(i,1);else l.push(pk);WATCH=l;localStorage.setItem('refWatch',JSON.stringify(l));if(btn){var on=i<0;btn.classList.toggle('on',on);btn.textContent=on?'✓ 모니터링 중':'＋ 모니터링'}var c=$('wCnt');if(c)c.textContent=l.length}
+function watchLink(btn){var u=location.origin+location.pathname+'?watch='+encodeURIComponent(myWatch().join(','))+'#home';var ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();btn.textContent='링크 복사됨'}
+function resetWatch(){if(!confirm('내가 고른 목록을 지우고 팀 기본 목록으로 돌아갈까요?'))return;localStorage.removeItem('refWatch');WATCH=null;route()}
 function sizeOf(f){f=Number(f)||0;return f<1e4?'s':f<1e5?'m':f<5e5?'l':'xl'}
 function goHandle(hs){Object.assign(S.c,{q:'@'+hs,fmt:'',days:30,tier:'',topic:'',who:'',plat:'',ad:'',size:'',limit:60});closeModal();if(location.hash==='#content'){renderContent();window.scrollTo(0,0)}else location.hash='content'}
 function inBasket(k){return BASKET.indexOf(k)>=0}
@@ -285,15 +295,15 @@ function renderHome(){
   var recent=D.posts.filter(function(p){return p[P.tier]&&inDays(p,5)&&!p[P.pin]&&notTrend(p)}).sort(function(a,b){return b[P.date].localeCompare(a[P.date])||(TIER_RANK[b[P.tier]]-TIER_RANK[a[P.tier]])||b[P.views]-a[P.views]});
   var kr=recent.filter(function(p){var a=acc(p);return a&&a.who==='K약사'}), rest=recent.filter(function(p){var a=acc(p);return !(a&&a.who==='K약사')});
   var row=function(l,empty){return l.length?'<div class="hscroll"><div class="row1">'+l.map(function(p){return card(p)}).join('')+'</div></div>':'<div class="empty">'+empty+'</div>'};
-  var starL=D.posts.filter(function(p){var a=acc(p);return a&&a.st&&(p[P.ts]?(Date.now()-p[P.ts])<S.home.sw*864e5:age(p[P.date])<S.home.sw)&&!p[P.pin]}).sort(function(a,b){return b[P.views]-a[P.views]});
+  var WS=watchSet();var starL=D.posts.filter(function(p){var a=acc(p);return a&&WS[pkOf(a)]&&(p[P.ts]?(Date.now()-p[P.ts])<S.home.sw*864e5:age(p[P.date])<S.home.sw)&&!p[P.pin]}).sort(function(a,b){return b[P.views]-a[P.views]});
   var intro='<div class="intro"><b>영어권 약사·피부과 의사와 영어로 올리는 한국 약사(K약사)의 숏폼 중 반응이 좋은 영상을 매일 모아 둔 곳이에요.</b><div class="steps"><span><i>1</i>홈에서 요즘 무엇이 터지는지 봐요</span><span><i>2</i>인사이트 탭에서 우리가 찍을 주제·형식을 정해요</span><span><i>3</i>콘텐츠 탭에서 검색해 비슷한 영상을 ＋ 담기로 모아요</span></div><div class="intro-how"><span>카드의 <span class="bd v" style="position:static">바이럴</span> <span class="bd h" style="position:static">터짐</span> <span class="bd g" style="position:static">반응 좋음</span>은 그 계정 평소 조회수와 비교한 단계예요. 숫자나 배지를 누르면(PC는 마우스를 올리면) 설명이 나와요</span><span>용어와 분류 기준은 오른쪽 위 \'분류 기준 보기\'에 있어요</span></div></div>';
   var krBest=D.posts.filter(function(p){var a=acc(p);return a&&a.who==='K약사'&&!p[P.pin]&&a.f>=1000}).sort(function(a,b){return b[P.views]-a[P.views]}).slice(0,24);
   var h=intro+homeSummary();
   h+='<h2>최근 5일 터진 콘텐츠 · 한국 약사 <small>최신순 · '+kr.length+'편 · 바이럴 / 터짐 / 반응 좋음</small></h2><p class="sub">한국에 사는 약사가 영어로 올린 영상이에요. 가로로 넘겨 보세요.</p>'+row(kr,'최근 5일 안에 터진 한국 약사 영상이 없어요');
   h+='<h2>최근 5일 터진 콘텐츠 · 그 외 <small>최신순 · '+rest.length+'편 · 미국 약사·피부과 의사 등</small></h2>'+row(rest,'최근 5일 안에 터진 영상이 없어요');
   h+='<h2>K약사 30일 베스트 <small>한국에 사는 약사가 영어로 올린 영상 · 조회수순 상위 '+krBest.length+'편</small></h2>'+row(krBest,'아직 없어요');
-  h+='<h2>★ 주력 계정 최근 업로드 '+tog('sw',[1,3])+' <small>우리 팀이 골라 둔 참고 계정 · 조회수순 · '+starL.length+'편 · 터진 것만이 아니라 전부</small></h2>';
-  h+=starL.length?'<div class="hscroll"><div class="row1">'+starL.map(function(p){return card(p)}).join('')+'</div></div>':'<div class="empty">주력 계정이 최근 '+S.home.sw+'일 안에 올린 영상이 없어요.</div>';
+  h+='<h2>모니터링 계정 최근 업로드 '+tog('sw',[1,3])+' <small>'+(WATCH?'내가 고른 '+WATCH.length+'명':'팀 기본 목록 '+myWatch().length+'명')+' · 조회수순 · '+starL.length+'편 · 터진 것만이 아니라 전부</small></h2><p class="sub">'+(WATCH?'이 브라우저에 저장된 내 목록이에요. ':'아직 내 목록이 없어서 팀 기본 목록을 보여줘요. ')+'<a href="#accounts" onclick="S.a.star=false">계정 탭</a>에서 ＋ 모니터링을 눌러 사람마다 다르게 고를 수 있어요.</p>';
+  h+=starL.length?'<div class="hscroll"><div class="row1">'+starL.map(function(p){return card(p)}).join('')+'</div></div>':'<div class="empty">모니터링 계정이 최근 '+S.home.sw+'일 안에 올린 영상이 없어요.</div>';
   h+='<div class="panels">';
   h+='<div class="box wide"><h3>많이 언급된 태그 '+tog('tw',[7,20])+'</h3><div class="d">약사 계정 + K뷰티 트렌드 참고 계정 기준</div>'+tagPanel(S.home.tw)+'</div>';
   h+='<div class="box wide"><h3>급상승 태그</h3><div class="d">최근 7일 언급 수 vs 그 전 7일 (3편 이상만)</div>'+risingPanel()+'</div>';
@@ -457,7 +467,7 @@ document.addEventListener('focusin',function(e){window._focusQ=e.target&&e.targe
 function mixOf(a){var t=0;Object.keys(a.mix||{}).forEach(function(k){t+=a.mix[k]});return {t:t,m:a.mix||{}}}
 function persons(){var g={};D.accounts.forEach(function(a){var k=a.pk||String(a.h).toLowerCase();(g[k]=g[k]||[]).push(a)});return Object.keys(g).map(function(k){var l=g[k].sort(function(x,y){return y.f-x.f});var m=l[0];var o=Object.assign({},m);o.all=l;o.st=l.some(function(x){return x.st})?1:0;o.ft=l.reduce(function(s,x){return s+(x.f||0)},0);o.recent=[].concat.apply([],l.map(function(x){return (x.recent||[]).map(function(r){return r.concat([x.p])})})).sort(function(a,b){return String(b[3]).localeCompare(String(a[3]))}).slice(0,4);return o})}
 function renderAccounts(){
-  var s=S.a;
+  var s=S.a, WS=watchSet();
   var l=persons().filter(function(a){
     if(s.small&&a.ft<1000)return false;
     if(s.plat&&!a.all.some(function(x){return x.p===s.plat}))return false; if(s.who&&a.who!==s.who)return false;
@@ -465,11 +475,12 @@ function renderAccounts(){
     if(s.fmt){var m=mixOf(a);if(!m.t||(m.m[s.fmt]||0)/m.t<0.3)return false}
     if(s.newOnly&&!isNew(a))return false;
     if(s.bo&&!a.bo)return false;
-    if(s.star&&!a.st)return false;
+    if(s.star&&!WS[pkOf(a)])return false;
     return true});
   var key={f:'ft',g:'g30',hr:'hr',med:'med'}[s.sort]||'ft';
   l.sort(function(x,y){return (y[key]==null?-1e9:y[key])-(x[key]==null?-1e9:x[key])});
-  var h=!ADMIN?'':'<div class="addbox"><b style="font-size:13px">모니터링할 계정 추가</b>'+sel('addPlat',[['tiktok','틱톡'],['instagram','인스타']],'tiktok','')+'<input id="addH" placeholder="핸들 또는 프로필 링크 (예: @pharmacist_name)"><button onclick="addAcc()">추가</button><div class="msg" id="addMsg">추가한 계정은 다음 날 아침 수집부터 들어가요.</div></div>';
+  var h=!ADMIN?'':'<div class="addbox"><b style="font-size:13px">수집할 계정 추가</b>'+sel('addPlat',[['tiktok','틱톡'],['instagram','인스타']],'tiktok','')+'<input id="addH" placeholder="핸들 또는 프로필 링크 (예: @pharmacist_name)"><button onclick="addAcc()">추가</button><div class="msg" id="addMsg">추가한 계정은 다음 날 아침 수집부터 들어가요.</div></div>';
+  h+='<div class="wbar"><b>내 모니터링 <span id="wCnt">'+myWatch().length+'</span>명</b><span>'+(WATCH?'이 브라우저에 저장된 내 목록이에요. 다른 기기나 다른 사람에게 같은 목록을 보내려면 링크를 복사하세요.':'아직 내 목록이 없어서 팀 기본 목록이 적용돼 있어요. 카드의 ＋ 모니터링을 누르면 내 목록이 만들어져요.')+'</span><button onclick="watchLink(this)">내 목록 링크 복사</button>'+(WATCH?'<button onclick="resetWatch()">팀 기본 목록으로 되돌리기</button>':'')+'</div>';
   h+='<div class="filters">'+
    sel('aSort',[['f','팔로워순'],['g','30일 성장률순'],['hr','히트율순'],['med','평소 조회수순']],s.sort,'S.a.sort=this.value;renderAccounts()')+
    sel('aPlat',[['','틱톡+인스타'],['tiktok','틱톡'],['instagram','인스타']],s.plat,'S.a.plat=this.value;renderAccounts()')+
@@ -478,26 +489,27 @@ function renderAccounts(){
    sel('aTopic',[['','대주제 전체']].concat(TOPICS),s.topic,'S.a.topic=this.value;renderAccounts()')+
    '<label><input type="checkbox" '+(s.newOnly?'checked':'')+' onchange="S.a.newOnly=this.checked;renderAccounts()">최근 7일 신규</label>'+
    '<label><input type="checkbox" '+(s.bo?'checked':'')+' onchange="S.a.bo=this.checked;renderAccounts()">브랜드·사업 운영자</label>'+
-   '<label><input type="checkbox" '+(s.star?'checked':'')+' onchange="S.a.star=this.checked;renderAccounts()">★ 주력만</label>'+
+   '<label><input type="checkbox" '+(s.star?'checked':'')+' onchange="S.a.star=this.checked;renderAccounts()">모니터링만</label>'+
    '<label title="팔로워가 아주 적은 신규 계정은 평소 조회수 계산이 안 돼서 숨겨요"><input type="checkbox" '+(s.small?'checked':'')+' onchange="S.a.small=this.checked;renderAccounts()">팔로워 1천 미만 숨기기</label>'+
-   '</div><p class="sub">'+l.length+'명 (같은 사람의 틱톡·인스타는 한 카드) · ★ 주력 '+l.filter(function(a){return a.st}).length+'명 · 히트율 = 최근 30일 영상 중 바이럴·터짐 비율 (반응 좋음 제외)</p>';
+   '</div><p class="sub">'+l.length+'명 (같은 사람의 틱톡·인스타는 한 카드) · 히트율 = 최근 30일 영상 중 바이럴·터짐 비율 (반응 좋음 제외)</p>';
   h+=l.slice(0,s.limit).map(accCard).join('');
   if(l.length>s.limit)h+='<button class="more-btn" onclick="S.a.limit+=30;renderAccounts()">더 보기</button>';
   $('main').innerHTML=h;
 }
+function isW(a){return myWatch().indexOf(pkOf(a))>=0}
 function accCard(a){
   var m=mixOf(a);var ks=FORMATS.map(function(f){return f[0]}).filter(function(k){return m.m[k]});
   var mix=m.t?'<div class="mix">'+ks.map(function(k){return '<i style="width:'+(m.m[k]/m.t*100)+'%;background:'+COLORS[FORMATS.findIndex(function(f){return f[0]===k})]+'"></i>'}).join('')+'</div><div class="leg">'+ks.map(function(k){return '<span style="--c:'+COLORS[FORMATS.findIndex(function(f){return f[0]===k})]+'">'+k+' '+Math.round(m.m[k]/m.t*100)+'%</span>'}).join('')+'</div>':'<div class="note">형식 데이터 부족</div>';
   var rec=(a.recent||[]).map(function(r){var rp=r[6]||a.p;return '<div class="pc" onclick="openPost(\''+rp+'\',\''+esc(r[0])+'\')"><div class="th" style="background-image:url(\''+thumb(r[2])+'\')">'+(r[5]?'<span class="bd '+tierCls(r[5])+'">'+r[5]+'</span>':'')+'<span class="pl">'+platKo(rp)+'</span></div><div class="pb"><b>'+fmtN(r[4])+'</b> · '+sd(r[3])+'</div></div>'}).join('');
   var plats=(a.all||[a]).map(function(x){return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener" class="platl">'+platKo(x.p)+' @'+esc(x.h)+' '+fmtN(x.f)+'</a>'}).join('');
   var g=a.g30!=null?(a.g30>=0?'+':'')+a.g30+'%':'기록 중';
-  return '<div class="ac"><div><div class="ah">'+(a.av?'<div class="av" style="background-image:url(\''+thumb(a.av)+'\')"></div>':'<div class="av">'+esc(String(a.h).slice(0,1).toUpperCase())+'</div>')+'<div><div class="an"><a class="inl" title="이 사람 영상을 사이트에서 보기" onclick="goHandle(\''+esc((a.all||[a]).map(function(x){return String(x.h).toLowerCase()}).join(','))+'\')">@'+esc(a.h)+'</a></div><div class="aw">'+esc(a.who)+(isNew(a)?' · <span title="모니터링에 최근 추가된 계정">새로 추가</span>':'')+'</div><div class="plats">'+plats+'</div></div>'+(ADMIN?'<button class="star'+(a.st?' on':'')+'" onclick="toggleStar(\''+a.p+'\',\''+esc(a.h)+'\',this)">'+(a.st?'★ 주력':'☆ 주력')+'</button>':(a.st?'<span class="star on static" title="우리 팀이 골라 둔 참고 계정">★ 주력</span>':''))+'</div>'+
+  return '<div class="ac"><div><div class="ah">'+(a.av?'<div class="av" style="background-image:url(\''+thumb(a.av)+'\')"></div>':'<div class="av">'+esc(String(a.h).slice(0,1).toUpperCase())+'</div>')+'<div><div class="an"><a class="inl" title="이 사람 영상을 사이트에서 보기" onclick="goHandle(\''+esc((a.all||[a]).map(function(x){return String(x.h).toLowerCase()}).join(','))+'\')">@'+esc(a.h)+'</a></div><div class="aw">'+esc(a.who)+(isNew(a)?' · <span title="사이트 수집에 최근 추가된 계정">새로 추가</span>':'')+'</div><div class="plats">'+plats+'</div></div>'+'<span class="abtn"><button class="star'+(isW(a)?' on':'')+'" onclick="toggleWatch(\''+esc(pkOf(a))+'\',this,event)">'+(isW(a)?'✓ 모니터링 중':'＋ 모니터링')+'</button>'+(ADMIN?'<button class="star'+(a.st?' on':'')+'" title="아직 내 목록이 없는 사람에게 보이는 기본 목록" onclick="toggleStar(\''+a.p+'\',\''+esc(a.h)+'\',this)">'+(a.st?'★ 팀 기본':'☆ 팀 기본')+'</button>':'')+'</span>'+'</div>'+
    '<div class="stats"><span>팔로워 합계 <b>'+fmtN(a.ft||a.f)+'</b></span><span title="팔로워를 12/4부터 매일 기록해요">30일 성장 <b>'+g+'</b></span><span title="최근 30일 영상 중 바이럴·터짐 비율 (5편 미만이면 -)">히트율 <b>'+(a.n30>=5?a.hr+'%':'-')+'</b></span><span title="최근 90일 영상 조회수 중앙값">평소 조회수 <b>'+(a.med?fmtN(a.med):'-')+'</b></span><span>30일 영상 <b>'+a.n30+'</b></span>'+(a.mm?'<span title="최근 30일 영상 중 평소 대비 가장 높은 배수">최고 <b>'+a.mm+'배</b></span>':'')+'</div>'+
    mix+(a.recap?'<div class="recap">'+esc(a.recap)+'</div>':'')+'<div class="chips">'+(a.bo?String(a.bo).split(/,\s*/).map(function(b){return '<span class="chip b">'+esc(b)+'</span>'}).join(''):'')+(a.top||[]).map(function(t){return '<span class="chip">'+esc(t)+'</span>'}).join('')+'</div></div>'+
    '<div class="th4">'+rec+'</div></div>';
 }
 function toggleStar(pl,h,btn){var a=ACC[pl+'|'+String(h).toLowerCase()];if(!a)return;var on=!a.st;var pk=a.pk||String(a.h).toLowerCase();D.accounts.filter(function(x){return (x.pk||String(x.h).toLowerCase())===pk&&x!==a}).forEach(function(x){fetch(API+'?api=star&platform='+x.p+'&handle='+encodeURIComponent(x.h)+'&on='+(on?1:0));x.st=on?1:0});btn.disabled=true;btn.textContent='저장 중…';
-  fetch(API+'?api=star&platform='+pl+'&handle='+encodeURIComponent(h)+'&on='+(on?1:0)).then(function(r){return r.json()}).then(function(j){btn.disabled=false;if(j.ok){a.st=on?1:0;btn.classList.toggle('on',on);btn.textContent=on?'★ 주력':'☆ 주력'}else{btn.textContent='실패';}}).catch(function(){btn.disabled=false;btn.textContent='실패'})}
+  fetch(API+'?api=star&platform='+pl+'&handle='+encodeURIComponent(h)+'&on='+(on?1:0)).then(function(r){return r.json()}).then(function(j){btn.disabled=false;if(j.ok){a.st=on?1:0;btn.classList.toggle('on',on);btn.textContent=on?'★ 팀 기본':'☆ 팀 기본'}else{btn.textContent='실패';}}).catch(function(){btn.disabled=false;btn.textContent='실패'})}
 function addAcc(){var h=$('addH').value.trim();if(!h)return;$('addMsg').textContent='추가하는 중…';fetch(API+'?api=request&platform='+$('addPlat').value+'&handle='+encodeURIComponent(h)).then(function(r){return r.json()}).then(function(j){$('addMsg').textContent=j.ok?j.msg:(j.err||'실패');if(j.ok)$('addH').value=''}).catch(function(e){$('addMsg').textContent='실패: '+e.message})}
 
 // ---------- MODAL / GUIDE ----------
