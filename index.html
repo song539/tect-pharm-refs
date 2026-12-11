@@ -191,6 +191,7 @@ details.role>summary.rsum{list-style:none;cursor:pointer;margin:0!important;posi
 .rwho2{display:inline-block;font-size:11.5px;font-weight:700;background:#F3ECE6;color:#3E1217;border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:1px}
 details.f9>summary{cursor:pointer;margin:0!important}details.f9{margin:0}details.f9>summary h3{display:inline;margin:0}details.f9[open]>summary{margin-bottom:8px}
 .rext{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.rext>.rk{margin-bottom:8px}.rextg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.fxg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.fxg .fx{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px;border-top:1px solid var(--line)}.fxg .fxd{min-height:3.2em}.fxg .fxc{margin-top:auto}@media(max-width:900px){.fxg{grid-template-columns:1fr}}
 .kst{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.kst .igrp{margin-top:0}.kbig{font-size:26px;font-weight:700;letter-spacing:-.02em}.kbar{display:grid;grid-template-columns:86px 1fr 40px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}.kbar .fbar{width:100%}
 .irow{display:grid;grid-template-columns:170px minmax(220px,max-content) 1fr;gap:4px 14px;align-items:baseline;padding:8px 4px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}.irow:hover{background:#FAF7F3}.irow.s{cursor:default}.irow.s:hover{background:none}.irow i{font-style:normal;color:var(--mut);font-size:11.5px;margin-left:3px}.irow span{color:#3a3536}
 .frow2{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.fl2{display:flex;align-items:center;gap:8px;line-height:1.7}.fl2 i{font-style:normal;color:var(--mut);font-size:11.5px}
@@ -214,14 +215,14 @@ details.f9>summary{cursor:pointer;margin:0!important}details.f9{margin:0}details
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyLnprRYtoYTmag3_zRCjK16YkpRiO4TaCVzHXZnwBbu1YgY5AI66y0BlzkVKpGH_1FlA/exec';
 var FORMATS = [
- ['판정형','대상마다 결론을 매김','buy/not buy, worth it, A vs B, 순위·티어, 점수, 맞다/틀리다. 비교가 아니어도 결론을 매기면 판정형이에요. 매장 진열대 앞에서 판정해도 판정형.'],
- ['설명형','한 주제를 정보로 설명','원리, 사용법, 주의사항, 팁. 아래 다른 형식에 해당하지 않는 정보 전달 영상.'],
- ['반응형','남의 영상·댓글에 반응','스티치, 듀엣, "replying to", 남의 영상을 띄워 놓고 코멘트, 댓글 답변. 다른 형식과 겹치면 반응형이 우선.'],
- ['추천·리스트형','좋은 것만 나열, 판정 없음','Top N 추천, 내 루틴, 내가 사는 것. 안 사는 것/별로인 것이 섞이면 판정형.'],
- ['실험·검증형','화면 앞에서 직접 테스트','UV 카메라로 선크림 확인, pH 테스트, 섞어 보기, 사용 전후 실험.'],
- ['썰·스토리형','있었던 일을 순서대로','약국 썰, 환자 이야기, 내 피부 고생기.'],
- ['밈·트렌드형','유행 사운드·밈·콩트·텍스트 템플릿','POV 상황극, 립싱크, 유행 밈 포맷에 약사 상황을 얹은 영상. "things I wish more people knew", "the more you know"처럼 말 없는 장면 위에 유행 텍스트 리스트를 얹은 영상도 내용과 상관없이 밈·트렌드형이에요(판정형보다 우선).'],
- ['쇼핑·하울형','사는 과정·산 물건 중심','하울, 언박싱, 쇼핑 동행. 판정이 들어가면 판정형.'],
+ ['판정형','결론 위주로 말하는 영상','buy/not buy, worth it, A vs B, 순위·티어, 점수, 맞다/틀리다처럼 제품이나 정보에 결론을 내려 줘요.'],
+ ['설명형','한 주제를 자세히 설명','원리, 사용법, 주의사항, 팁처럼 주제 하나를 자세히 설명하고 근거를 들어 줘요.'],
+ ['반응형','남의 영상·댓글에 반응','스티치, 듀엣, "replying to", 남의 영상을 띄워 놓고 코멘트, 댓글 답변.'],
+ ['추천·리스트형','여러 개를 나열해서 보여주기','Top N 추천, 내 루틴, 고민별 제품 정리처럼 리스트 위주로 나열해서 보여줘요.'],
+ ['실험·검증형','화면 앞에서 직접 테스트','UV 카메라로 선크림 확인, pH 테스트, 섞어 보기, 사용 전후 비교.'],
+ ['썰·스토리형','있었던 일을 이야기로','약국 썰, 환자 이야기, 내 피부 고생기, 개국 이야기, 워킹맘으로 힘들었던 일, 약대·국시 시절, 진상 손님 이야기.'],
+ ['밈·트렌드형','유행 음원·밈·챌린지 활용','트렌딩 음원, 유행 챌린지, POV 상황극, 립싱크, 유행 밈 포맷에 약사 상황을 얹은 영상.'],
+ ['쇼핑·하울형','직접 산 제품 소개','하울, 언박싱, 쇼핑 동행처럼 직접 구매한 제품들 위주로 소개해요.'],
  ['상황·일상형','말보다 장면, 하루 보여주기','브이로그, 근무 일상, GRWM.']
 ];
 var TOPICS = ['K뷰티 제품','스킨케어 성분','여드름','기미·색소','안티에이징·주름','민감·장벽·피부질환','선케어','헤어·탈모','바디','감기·독감·호흡기','피부과 시술·처방약','영양제','약·OTC','GLP-1·체중','여성 건강','운동·근육','남성 건강','한국 약국·의료 문화','약사 직업 이야기','일상·라이프','건강 상식'];
@@ -454,7 +455,7 @@ function roleSection(){
     if(sm.length)h+='<div class="igrp"><h3>형식이 단계를 정하진 않아요 <small>같은 "사요/안사요"도 약사가 얼마나 드러나느냐에 따라 단계가 바뀌어요 · 아래 문구는 설명용 예시</small></h3><div class="same">'+sm.map(function(x,i){return '<div class="sm"><div class="smt"><span class="ins-n">'+(i+1)+'</span>'+esc(x.stage)+'</div><div class="smq">'+esc(x.line)+'</div><div class="note">'+esc(x.why)+'</div></div>'}).join('<div class="sma">→</div>')+'</div></div>';
     if(m.roles_note)h+='<div class="ins-c"><b>숫자로 보면</b>'+esc(m.roles_note)+'<small>'+esc(m.at||'')+' 기준</small></div>';}
   var ps=insPosts();
-  h+='<div class="igrp"><details class="f9"><summary><h3>콘텐츠 형식 9개 한눈에 보기 <small>형식마다 가장 많이 본 K약사·영어권 영상</small></h3></summary>'+FORMATS.map(function(f){var best=function(g){return ps.filter(function(p){return p[P.fmt]===f[0]&&grpOf(p)===g&&p[P.tier]}).sort(function(a,b){return b[P.views]-a[P.views]})[0]};var k=best('K'),e=best('E');return '<div class="fx"><div><b>'+esc(f[0])+'</b><div class="note">'+esc(f[1])+'</div><div class="fxd">'+esc(f[2])+'</div></div><div class="fxc">'+(k?'<div><em>K약사</em>'+card(k,true)+'</div>':'<div><em>K약사</em><div class="note">아직 반응 좋은 영상 없음</div></div>')+(e?'<div><em>영어권</em>'+card(e,true)+'</div>':'')+'</div></div>'}).join('')+'</details></div>';
+  h+='<div class="igrp"><details class="f9"><summary><h3>콘텐츠 형식 9개 한눈에 보기 <small>형식마다 가장 많이 본 K약사·영어권 영상</small></h3></summary><div class="note" style="margin:2px 0 10px">약사·전문가 계정에서 자주 보이는 형식을 저희가 임의로 나눈 거예요. 한 영상이 여러 형식에 걸칠 수 있어요.</div><div class="fxg">'+FORMATS.map(function(f){var best=function(g){var l=ps.filter(function(p){return p[P.fmt]===f[0]&&grpOf(p)===g}).sort(function(a,b){return b[P.views]-a[P.views]});return l.filter(function(p){return p[P.tier]})[0]||l[0]};var k=best('K'),e=best('E');return '<div class="fx"><div><b>'+esc(f[0])+'</b><div class="note">'+esc(f[1])+'</div><div class="fxd">'+esc(f[2])+'</div></div><div class="fxc">'+(k?'<div><em>K약사</em>'+card(k,true)+'</div>':'<div><em>K약사</em><div class="note">아직 없음</div></div>')+(e?'<div><em>영어권</em>'+card(e,true)+'</div>':'<div><em>영어권</em><div class="note">아직 없음</div></div>')+'</div></div>'}).join('')+'</div></details></div>';
   return h;
 }
 var KT={per:6,sort:'f'}, KPPL=[];
