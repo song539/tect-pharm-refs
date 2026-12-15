@@ -614,9 +614,10 @@ function accRows(){
   var pv={};D.posts.forEach(function(p){if(p[P.pin])return;var k=p[P.plat]+'|'+String(p[P.h]).toLowerCase();var o=pv[k]=pv[k]||{s:0,n:0};o.s+=Number(p[P.views])||0;o.n++});
   return D.accounts.map(function(a){
     var k=a.p+'|'+String(a.h).toLowerCase(), st=ks[k]||null, v=vc[k]||{}, o=pv[k];
-    var created=v.c||'', first=st?st.first:'', fx=st?!!st.exact:false;
-    var base=created||first; var ageD=base?Math.max(0,Math.floor((now-new Date(base+'T00:00:00+09:00').getTime())/864e5)):null;
-    return {a:a,k:k,h:a.h,p:a.p,who:a.who,created:created,first:first,fx:fx,ageD:ageD,vids:v.n!=null?v.n:null,n30:a.n30,avg:o&&o.n?Math.round(o.s/o.n):null,med:a.med?Math.round(a.med):null,f:a.f};
+    var created=v.c||'', first=v.f||(st?st.first:''), fx=v.f?true:(st?!!st.exact:false);
+    var reuse=created&&first&&fx&&(new Date(first)-new Date(created))>30*864e5;
+    var base=reuse?first:(created||first), src=reuse?'첫 영상':created?'생성':(first?(fx?'첫 영상':'첫 영상~'):''); var ageD=base?Math.max(0,Math.floor((now-new Date(base+'T00:00:00+09:00').getTime())/864e5)):null;
+    return {a:a,k:k,h:a.h,p:a.p,who:a.who,created:created,first:first,fx:fx,start:base,src:src,ageD:ageD,vids:v.n!=null?v.n:null,n30:a.n30,avg:o&&o.n?Math.round(o.s/o.n):null,med:a.med?Math.round(a.med):null,f:a.f};
   });
 }
 function accTableFiltered(){
@@ -625,14 +626,14 @@ function accTableFiltered(){
     if(t.plat&&r.p!==t.plat)return false; if(t.who&&r.who!==t.who)return false;
     if(t.maxAge&&(r.ageD==null||r.ageD>Number(t.maxAge)))return false; return true});
   var key=t.sort, dir=t.dir;
-  l.sort(function(x,y){var a=x[key],b=y[key];if(key==='created'||key==='first'||key==='h'){a=a||'';b=b||'';if(!a&&b)return 1;if(a&&!b)return -1;return a<b?-dir:a>b?dir:0}
+  l.sort(function(x,y){var a=x[key],b=y[key];if(key==='start'||key==='h'){a=a||'';b=b||'';if(!a&&b)return 1;if(a&&!b)return -1;return a<b?-dir:a>b?dir:0}
     if(a==null&&b!=null)return 1;if(b==null&&a!=null)return -1;return ((a||0)-(b||0))*dir});
   return l;
 }
 function tSort(k){if(S.t.sort===k)S.t.dir=-S.t.dir;else{S.t.sort=k;S.t.dir=(k==='ageD'||k==='h')?1:-1}renderAccTable()}
 function renderAccTable(){
   var t=S.t, l=accTableFiltered();
-  var cols=[['h','계정',''],['p','플랫폼',''],['who','누가',''],['f','팔로워',''],['created','계정 생성일','틱톡은 계정 생성일. 인스타는 공개되지 않아 비어 있어요'],['first','첫 영상일','K약사만. ~ 표시는 사이트가 수집한 가장 오래된 영상이라 실제보다 늦을 수 있어요'],['ageD','기간','계정 생성일(없으면 첫 영상일)부터 지금까지. w=주, m=개월, y=년'],['vids','영상 수','프로필에 보이는 전체 게시물 수'],['n30','30일 영상','최근 30일에 올린 영상 수'],['avg','평균 조회수','최근 30일 영상 조회수의 단순 평균. 한 편이 터지면 크게 올라가요 (고정 영상 제외)'],['med','평소 조회수','최근 90일 영상 중 최근 30개의 중앙값. 터진 영상 하나에 안 흔들리는 보통 성적이에요 (올라온 지 3일 지난 영상만, 5편 미만이면 -)']];
+  var cols=[['h','계정',''],['p','플랫폼',''],['who','누가',''],['f','팔로워',''],['start','시작일','계정 생성일이 있으면 생성일(틱톡), 없으면 첫 영상 업로드일(인스타). 생성 후 한 달 넘게 지나 첫 영상을 올린 계정은 첫 영상일. 회색 ~ 표시는 사이트가 수집한 가장 오래된 영상이라 실제보다 늦을 수 있어요'],['ageD','기간','계정 생성일(없으면 첫 영상일)부터 지금까지. w=주, m=개월, y=년'],['vids','영상 수','프로필에 보이는 전체 게시물 수'],['n30','30일 영상','최근 30일에 올린 영상 수'],['avg','평균 조회수','최근 30일 영상 조회수의 단순 평균. 한 편이 터지면 크게 올라가요 (고정 영상 제외)'],['med','평소 조회수','최근 90일 영상 중 최근 30개의 중앙값. 터진 영상 하나에 안 흔들리는 보통 성적이에요 (올라온 지 3일 지난 영상만, 5편 미만이면 -)']];
   var NUM=['f','ageD','vids','n30','avg','med'];
   var arrow=function(k){return t.sort===k?(t.dir>0?' ▲':' ▼'):''};
   var h=viewTog();
@@ -640,16 +641,16 @@ function renderAccTable(){
     sel('tWho',[['','누가 전체']].concat(WHO),t.who,'S.t.who=this.value;renderAccTable()')+
     sel('tAge',[['','기간 전체'],['30','1m 이내'],['91','3m 이내'],['182','6m 이내'],['365','1y 이내']],t.maxAge,'S.t.maxAge=this.value;renderAccTable()')+
     '<button class="dlb" onclick="accCsv()">엑셀(CSV) 다운로드</button></div>';
-  h+='<p class="sub">'+l.length+'개 계정 (틱톡·인스타 따로 한 줄) · 제목을 누르면 정렬돼요 · 기간 = 계정 생성일(없으면 첫 영상일)부터, w=주 m=개월 y=년 · 평균 조회수는 최근 30일 평균, 평소 조회수는 중앙값이라 터진 영상 하나에 안 흔들려요</p>';
+  h+='<p class="sub">'+l.length+'개 계정 (틱톡·인스타 따로 한 줄) · 제목을 누르면 정렬돼요 · 기간 = 시작일부터, w=주 m=개월 y=년 · 평균 조회수는 최근 30일 평균, 평소 조회수는 중앙값이라 터진 영상 하나에 안 흔들려요</p>';
   h+='<div class="atbl-wrap"><table class="atbl"><thead><tr>'+cols.map(function(c){var k=c[0]==='p'||c[0]==='who'?'':c[0];return '<th'+(NUM.indexOf(c[0])>=0?' class="n"':'')+(c[2]?' title="'+esc(c[2])+'"':'')+(k?' onclick="tSort(\''+k+'\')" style="cursor:pointer"':'')+'>'+c[1]+arrow(c[0])+'</th>'}).join('')+'</tr></thead><tbody>';
-  h+=l.map(function(r){var z='<span class="z">-</span>';return '<tr><td><a href="'+esc(r.a.url)+'" target="_blank" rel="noopener">@'+esc(r.h)+'</a></td><td>'+platKo(r.p)+'</td><td>'+esc(r.who)+'</td><td class="n">'+fmtFull(r.f)+'</td><td>'+(r.created||z)+'</td><td>'+(r.first?(r.fx?'':'~')+r.first:z)+'</td><td class="n" title="'+(r.ageD!=null?r.ageD+'일':'')+'">'+(r.ageD!=null?ageLbl(r.ageD):z)+'</td><td class="n">'+(r.vids!=null?fmtFull(r.vids):z)+'</td><td class="n">'+(r.n30||0)+'</td><td class="n">'+(r.avg!=null?fmtFull(r.avg):z)+'</td><td class="n">'+(r.med?fmtFull(r.med):z)+'</td></tr>'}).join('');
+  h+=l.map(function(r){var z='<span class="z">-</span>';return '<tr><td><a href="'+esc(r.a.url)+'" target="_blank" rel="noopener">@'+esc(r.h)+'</a></td><td>'+platKo(r.p)+'</td><td>'+esc(r.who)+'</td><td class="n">'+fmtFull(r.f)+'</td><td>'+(r.start?(r.src==='생성'?r.start:'<span title="'+(r.src==='첫 영상'?'첫 영상 업로드일':'수집된 가장 오래된 영상 (실제 시작은 더 이를 수 있음)')+'">'+(r.src==='첫 영상~'?'<span class="z">~</span>':'')+r.start+' <span class="z">첫 영상</span></span>'):z)+'</td><td class="n" title="'+(r.ageD!=null?r.ageD+'일':'')+'">'+(r.ageD!=null?ageLbl(r.ageD):z)+'</td><td class="n">'+(r.vids!=null?fmtFull(r.vids):z)+'</td><td class="n">'+(r.n30||0)+'</td><td class="n">'+(r.avg!=null?fmtFull(r.avg):z)+'</td><td class="n">'+(r.med?fmtFull(r.med):z)+'</td></tr>'}).join('');
   h+='</tbody></table></div>';
   $('main').innerHTML=h;
 }
 function accCsv(){
-  var l=accTableFiltered();var head=['계정','플랫폼','누가','팔로워','계정 생성일','첫 영상일','첫 영상일 정확','기간','기간(일)','영상 수','30일 영상','평균 조회수(30일)','평소 조회수(중앙값)','링크'];
+  var l=accTableFiltered();var head=['계정','플랫폼','누가','팔로워','시작일','시작일 기준','기간','기간(일)','영상 수','30일 영상','평균 조회수(30일)','평소 조회수(중앙값)','링크'];
   var q=function(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  var rows=[head].concat(l.map(function(r){return ['@'+r.h,platKo(r.p),r.who,r.f,r.created,r.first,r.first?(r.fx?'Y':'N'):'',ageLbl(r.ageD),r.ageD,r.vids,r.n30,r.avg,r.med,r.a.url]}));
+  var rows=[head].concat(l.map(function(r){return ['@'+r.h,platKo(r.p),r.who,r.f,r.start,r.src==='생성'?'계정 생성일':r.src==='첫 영상'?'첫 영상일':r.src?'첫 영상일(추정, 수집된 가장 오래된 영상)':'',ageLbl(r.ageD),r.ageD,r.vids,r.n30,r.avg,r.med,r.a.url]}));
   var csv='\ufeff'+rows.map(function(r){return r.map(q).join(',')}).join('\r\n');
   var b=new Blob([csv],{type:'text/csv;charset=utf-8'});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download='약사계정_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
 }
