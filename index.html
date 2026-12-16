@@ -521,7 +521,7 @@ function kSection(){
   h+='<div class="kst"><div class="igrp"><h3>몇 명?</h3><div class="kbig">'+n+'명</div><div class="note">틱톡+인스타 '+both+' · 틱톡만 '+tt+' · 인스타만 '+(n-both-tt)+'</div><div class="note" style="margin-top:6px">팔로워 중간값 '+fmtN(md(ppl.map(function(o){return o.f})))+' · 주 업로드 중간값 '+md(ppl.map(function(o){return o.wk}))+'편</div></div>';
   h+='<div class="igrp"><h3>팔로워 규모 <small>틱톡+인스타 합계</small></h3>'+bar(fb)+'</div>';
   h+='<div class="igrp"><h3>얼마나 자주 올리나 <small>최근 30일 기준</small></h3>'+bar(wb)+'</div>';
-  h+='<div class="igrp"><h3>언제 시작했나 <small>첫 영상 날짜</small></h3>'+bar(sb)+'<div class="note" style="margin-top:4px">틱톡은 첫 영상까지 확인 · 인스타만 하는 계정은 수집된 가장 오래된 영상 기준</div></div></div>';
+  h+='<div class="igrp"><h3>언제 시작했나 <small>첫 영상 날짜</small></h3>'+bar(sb)+'<div class="note" style="margin-top:4px">틱톡·인스타 모두 프로필을 끝까지 확인한 실제 첫 영상 날짜 기준</div></div></div>';
   h+='<div class="igrp" id="ktab">'+kTable()+'</div>';
   return h;
 }
@@ -615,8 +615,8 @@ function accRows(){
   var pv={};D.posts.forEach(function(p){if(p[P.pin])return;var k=p[P.plat]+'|'+String(p[P.h]).toLowerCase();var o=pv[k]=pv[k]||{s:0,n:0};o.s+=Number(p[P.views])||0;o.n++});
   return D.accounts.map(function(a){
     var k=a.p+'|'+String(a.h).toLowerCase(), st=ks[k]||null, v=vc[k]||{}, o=pv[k];
-    var created=v.c||'', first=v.f||(st?st.first:''), fx=v.f?true:(st?!!st.exact:false);
-    var base=first, src=first?(fx?'첫 영상':'첫 영상~'):''; var ageD=base?Math.max(0,Math.floor((now-new Date(base+'T00:00:00+09:00').getTime())/864e5)):null;
+    var created=v.c||'', first=v.f||(st&&st.exact?st.first:''), fx=!!first;
+    var base=first, src=first?'첫 영상':''; var ageD=base?Math.max(0,Math.floor((now-new Date(base+'T00:00:00+09:00').getTime())/864e5)):null;
     return {a:a,k:k,h:a.h,p:a.p,who:a.who,created:created,first:first,fx:fx,start:base,src:src,ageD:ageD,vids:v.n!=null?v.n:null,n30:a.n30,avg:o&&o.n?Math.round(o.s/o.n):null,med:a.med?Math.round(a.med):null,f:a.f};
   });
 }
@@ -633,7 +633,7 @@ function accTableFiltered(){
 function tSort(k){if(S.t.sort===k)S.t.dir=-S.t.dir;else{S.t.sort=k;S.t.dir=(k==='ageD'||k==='h')?1:-1}renderAccTable()}
 function renderAccTable(){
   var t=S.t, l=accTableFiltered();
-  var cols=[['h','계정',''],['p','플랫폼',''],['who','누가',''],['f','팔로워',''],['start','첫 영상일','프로필의 가장 오래된 게시물 날짜. 회색 ~ 표시는 사이트가 수집한 가장 오래된 영상이라 실제보다 늦을 수 있어요. K약사 외 그룹은 아직 비어 있어요'],['ageD','기간','계정 생성일(없으면 첫 영상일)부터 지금까지. w=주, m=개월, y=년'],['vids','영상 수','프로필에 보이는 전체 게시물 수'],['n30','30일 영상','최근 30일에 올린 영상 수'],['avg','평균 조회수','최근 30일 영상 조회수의 단순 평균. 한 편이 터지면 크게 올라가요 (고정 영상 제외)'],['med','평소 조회수','최근 90일 영상 중 최근 30개의 중앙값. 터진 영상 하나에 안 흔들리는 보통 성적이에요 (올라온 지 3일 지난 영상만, 5편 미만이면 -)']];
+  var cols=[['h','계정',''],['p','플랫폼',''],['who','누가',''],['f','팔로워',''],['start','첫 영상일','프로필을 끝까지 확인한 실제 첫 게시물 날짜. 아직 확인하지 않은 계정은 - 로 비워 둬요'],['ageD','기간','계정 생성일(없으면 첫 영상일)부터 지금까지. w=주, m=개월, y=년'],['vids','영상 수','프로필에 보이는 전체 게시물 수'],['n30','30일 영상','최근 30일에 올린 영상 수'],['avg','평균 조회수','최근 30일 영상 조회수의 단순 평균. 한 편이 터지면 크게 올라가요 (고정 영상 제외)'],['med','평소 조회수','최근 90일 영상 중 최근 30개의 중앙값. 터진 영상 하나에 안 흔들리는 보통 성적이에요 (올라온 지 3일 지난 영상만, 5편 미만이면 -)']];
   var NUM=['f','ageD','vids','n30','avg','med'];
   var arrow=function(k){return t.sort===k?(t.dir>0?' ▲':' ▼'):''};
   var h=viewTog();
@@ -645,7 +645,7 @@ function renderAccTable(){
     '<button class="dlb" onclick="accCsv()">엑셀(CSV) 다운로드</button></div>';
   h+='<p class="sub">'+l.length+'개 계정 (틱톡·인스타 따로 한 줄) · 제목을 누르면 정렬돼요 · 기간 = 첫 영상 업로드일부터, w=주 m=개월 y=년 · 평균 조회수는 최근 30일 평균, 평소 조회수는 중앙값이라 터진 영상 하나에 안 흔들려요</p>';
   h+='<div class="atbl-wrap"><table class="atbl"><thead><tr>'+cols.map(function(c){var k=c[0]==='p'||c[0]==='who'?'':c[0];return '<th'+(NUM.indexOf(c[0])>=0?' class="n"':'')+(c[2]?' title="'+esc(c[2])+'"':'')+(k?' onclick="tSort(\''+k+'\')" style="cursor:pointer"':'')+'>'+c[1]+arrow(c[0])+'</th>'}).join('')+'</tr></thead><tbody>';
-  h+=l.map(function(r){var z='<span class="z">-</span>';return '<tr><td><a href="'+esc(r.a.url)+'" target="_blank" rel="noopener">@'+esc(r.h)+'</a></td><td>'+platKo(r.p)+'</td><td>'+esc(r.who)+'</td><td class="n">'+fmtFull(r.f)+'</td><td>'+(r.start?(r.src==='첫 영상~'?'<span title="수집된 가장 오래된 영상 (실제 시작은 더 이를 수 있음)"><span class="z">~</span>'+r.start+'</span>':r.start):z)+'</td><td class="n" title="'+(r.ageD!=null?r.ageD+'일':'')+'">'+(r.ageD!=null?ageLbl(r.ageD):z)+'</td><td class="n">'+(r.vids!=null?fmtFull(r.vids):z)+'</td><td class="n">'+(r.n30||0)+'</td><td class="n">'+(r.avg!=null?fmtFull(r.avg):z)+'</td><td class="n">'+(r.med?fmtFull(r.med):z)+'</td></tr>'}).join('');
+  h+=l.map(function(r){var z='<span class="z">-</span>';return '<tr><td><a href="'+esc(r.a.url)+'" target="_blank" rel="noopener">@'+esc(r.h)+'</a></td><td>'+platKo(r.p)+'</td><td>'+esc(r.who)+'</td><td class="n">'+fmtFull(r.f)+'</td><td>'+(r.start?r.start:z)+'</td><td class="n" title="'+(r.ageD!=null?r.ageD+'일':'')+'">'+(r.ageD!=null?ageLbl(r.ageD):z)+'</td><td class="n">'+(r.vids!=null?fmtFull(r.vids):z)+'</td><td class="n">'+(r.n30||0)+'</td><td class="n">'+(r.avg!=null?fmtFull(r.avg):z)+'</td><td class="n">'+(r.med?fmtFull(r.med):z)+'</td></tr>'}).join('');
   h+='</tbody></table></div>';
   $('main').innerHTML=h;
 }
